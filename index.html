@@ -483,11 +483,18 @@ function analyse(){
   if(lk<0&&tot>-lk*1.5+2000){st='red';m='Указано '+kr(tot)+', а в '+last.y+' было '+kr(-lk)+'. Если процентов будет меньше — минус около '+kr((tot+lk)*.33)+'.'}
   set('r42',{st,rec,m})}
  /* 51 */
- {const v=+f.r51||0,real=(+f.km&&+f.days)?befCalc(y,f.km,f.days):null;let st='ok',m='',rec=real;
-  const lb=last&&+last.aBef?+last.aBef:0;
-  if(real!=null){if(v>real+500)st='red',m='В forskud '+kr(v)+', а по калькулятору '+kr(real)+' — разница даст минус ≈ '+kr((v-real)*rateK)+'.';else if(real>v+1000)st='yel',m='По калькулятору '+kr(real)+'. '+(v?'':'Не указан в forskud — SKAT добавит весной, это плюс ≈ '+kr(real*rateK)+'.');else m='Совпадает с калькулятором.'}
-  else if(lb){m='Было в '+last.y+': '+kr(lb)+(y>=2026&&last.y<2026?' (по ставке '+String(P[last.y].km[0]).replace('.',',')+' kr/км; в '+y+' — '+String(P[y].km[0]).replace('.',',')+' kr/км)':'')+'. Посчитайте в калькуляторе ниже.';if(v>lb*1.6+1000)st='red',m+=' Указано заметно больше прошлого года — проверьте дни.'}
-  else m='Если ездите на работу больше 24 км в день — посчитайте в калькуляторе.';
+ {const v=+f.r51||0,real=(+f.km&&+f.days)?befCalc(y,f.km,f.days):null;let st='ok',m='',rec=null;
+  const lb=last&&+last.aBef?+last.aBef:0,est=real!=null?real:histRef(y).bef;
+  if(!v){
+   /* 0 в forskud — это нормально: напоминание, без рекомендации */
+   m='Оставьте 0 — это ваш запас. Напоминание: в марте '+(y+1)+' впишите поездки за '+y+' год в årsopgørelse, rubrik 51'+(est?' (≈ '+kr(est)+(real!=null?' по калькулятору':' по прошлому году, ставка '+String(P[y].km[0]).replace('.',',')+' kr/км')+')':'')+'. Иначе вычет потеряется.'+(est?' Если хотите получать эти деньги каждый месяц, можно вписать сумму сюда, но тогда плюс весной будет меньше.':'');
+  }else if(real!=null){
+   if(v>real+500)st='red',rec=real,m='В forskud '+kr(v)+', а по калькулятору '+kr(real)+' — разница даст минус ≈ '+kr((v-real)*rateK)+'.';
+   else m='Совпадает с калькулятором ✓ Весной всё равно проверьте rubrik 51 в årsopgørelse.';
+  }else if(lb){
+   m='В forskud '+kr(v)+'. Было в '+last.y+': '+kr(lb)+'. Проверьте в калькуляторе ниже, что дней не больше реальных.';
+   if(v>est*1.3+1000)st='red',rec=Math.round(est/100)*100,m+=' Указано заметно больше обычного — риск минуса.';
+  }else m='В forskud '+kr(v)+'. Проверьте в калькуляторе ниже, что дней не больше реальных.';
   set('r51',{st,rec,m})}
  ['r50','r52','r55'].forEach(k=>set(k,{st:'gry',rec:null,m:'SKAT заполняет сам. Проверьте, что сумма появилась.'}));
  set('r58',{st:'ok',rec:null,m:'В порядке.'});
