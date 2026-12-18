@@ -293,8 +293,9 @@ function calc(y,x,c){
 const withheld=(am,trk,fradM,nonAm=0)=>.08*am+Math.max(0,am*.92+(+nonAm||0)-fradM*12)*trk/100;
 function card(y,f,c){ /* как SKAT: trækprocent вверх до целого, без компенсации округления */
  const p=P[y]||P[2026],t=calc(y,f,c),raw=(+c.kom||0)+(+c.kirke||0)+p.bund*100,trk=Math.ceil(raw-1e-9);
- const fradY=(((+f.am||0)*.92+(+f.nonAm||0))*raw/100-(t.total-t.amb))/(trk/100);
- return{trk,frad:Math.max(0,Math.round(fradY/12/100)*100)};
+ /* BDO/SKAT: фрадраг = зарплата без AM − налог без AM × 100 / trækprocent ДО округления; /12 */
+ const fradY=((+f.am||0)*.92+(+f.nonAm||0))-(t.total-t.amb)/(raw/100);
+ return{trk,frad:Math.max(0,Math.round(fradY/12)),raw,fradY};
 }
 const befCalc=(y,km,days)=>{const r=(P[y]||P[2026]).km;km=+km||0;return km<=24?0:Math.round((+days||0)*((Math.min(km,120)-24)*r[0]+Math.max(0,km-120)*r[1]))};
 
@@ -326,6 +327,7 @@ const kr=v=>nf.format(Math.round(+v||0))+' kr';
 const sg=v=>(v>0?'+':v<0?'−':'')+nf.format(Math.abs(Math.round(v)))+' kr';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date(),curY=today.getFullYear();
+const sgn=v=>(v>0?'+':v<0?'−':'±')+nf.format(Math.abs(v))+' kr';
 const pct=v=>String(Math.round(v*100)/100).replace('.',',')+' %';
 
 /* ================= МОДЕЛЬ ГОДА ================= */
@@ -438,8 +440,8 @@ const RUB=[
   what:'Ваши + работодателя взносы в пенсию (ratepension, livrente). SKAT сам даёт доп. вычет 12 % от них (32 %, если до folkepension 15 лет или меньше), с взносов до 87 800 kr в 2026.',
   why:'В forskud этой строки нет — SKAT добавляет вычет только в конце года. Это ваш «скрытый» плюс около 1 800 kr.',
   src:'Зарплатный лист (пенсия ваша + фирмы) × 12, или årsopgørelse: «…pensionsordninger på henholdsvis 0 kr. og 57.816 kr.»',how:'Взносы за месяц × 12.'},
- {k:'trk',n:'карта',g:3,ru:'Trækprocent на карте',da:'Trækprocent (hovedkort)',what:'Процент налога, который работодатель удерживает с зарплаты после фрадрага.',why:'SKAT считает сам: коммуна + церковь + bundskat, округлено вверх (например, 25,6 + 12,01 = 37,61 → 38 %). Само округление обычно даёт около +1 000–2 000 kr в год.',src:'Forskudsopgørelse, блок «Resultat»: «Trækprocent».',how:'Ничего вводить на skat.dk не нужно.'},
- {k:'frad',n:'карта',g:3,ru:'Фрадраг в месяц на карте',da:'Skattefrit fradrag pr. måned',what:'Сколько в месяц освобождено от налога.',why:'Это итог всех строк выше. Если на карте больше, чем по расчёту программы, — будет минус.',src:'Forskudsopgørelse, «Skattefrit fradrag … Pr. måned».',how:'SKAT считает сам после сохранения forskud.'}
+ {k:'trk',n:'карта',g:3,ru:'Trækprocent на карте',da:'Trækprocent (hovedkort)',what:'Процент налога, который работодатель удерживает с зарплаты после фрадрага.',why:'SKAT считает сам: коммуна + церковь + bundskat, округлено вверх (например, 25,6 + 12,01 = 37,61 → 38 %). Само округление обычно даёт около +1 000–2 000 kr в год.',src:'Forskudsopgørelse, блок «Resultat»: «Trækprocent».',how:'Поменять нельзя: процент зависит только от коммуны и церковного налога (и от mellemskat при высоком доходе).'},
+ {k:'frad',n:'карта',g:3,ru:'Фрадраг в месяц на карте',da:'Skattefrit fradrag pr. måned',what:'Сколько в месяц освобождено от налога. На skat.dk это поле нельзя изменить напрямую — SKAT пересчитывает его сам каждый раз, когда вы меняете строки forskudsopgørelse.',why:'Это итог всех строк выше. Если на карте фрадраг больше, чем нужно, — будет минус; если меньше — переплата.',src:'Forskudsopgørelse, блок «Resultat»: «Skattefrit fradrag … Pr. måned» (и Pr. 14 dage).',how:'Формула SKAT: (зарплата за год без AM-bidrag − налог за год без AM-bidrag ÷ trækprocent до округления) ÷ 12. Например, для 2027: (555 940 − 171 341 ÷ 0,3761) ÷ 12 = 8 364 kr — как на карте.'}
 ];
 
 /* рекомендация и цвет для каждой рубрики */
@@ -487,10 +489,13 @@ function analyse(){
  {const e=epOf(y,f);set('pen',{st:+f.pen?'ok':'yel',rec:null,m:+f.pen?'SKAT добавит в конце года ekstra pensionsfradrag ≈ '+kr(e)+' — это плюс ≈ '+kr(e*rateK)+'.':'Впишите взносы, чтобы прогноз учёл этот плюс.'})}
  /* карта */
  {const exp=card(y,forskudX(f),c);let st='ok',m='По расчёту программы: '+exp.trk+' %.';if(+f.trk&&+f.trk!==exp.trk)st='yel',m+=' На карте другое значение — сверьте коммуну и церковный налог.';set('trk',{st,rec:exp.trk,m})}
- {const exp=card(y,forskudX(f),c);let st='ok',m='По расчёту из строк выше: ≈ '+kr(exp.frad)+' в месяц.';
-  if(+f.frad&&+f.frad>exp.frad+300)st='red',m+=' На карте больше — проверьте, что последние изменения в forskud сохранены, иначе будет минус.';
-  else if(+f.frad&&+f.frad<exp.frad-800)st='yel',m+=' На карте меньше — будет переплата.';
-  if(!+f.frad)st='yel',m+=' Впишите число с карты (или загрузите PDF forskud).';
+ {const exp=card(y,forskudX(f),c);let st='ok',m='По формуле SKAT из строк выше: '+kr(exp.frad)+' в месяц.';
+  if(+f.frad&&Math.abs(+f.frad-exp.frad)<=60)m+=' Совпадает с картой ✓';
+  else if(+f.frad&&+f.frad>exp.frad+60)st='yel',m+=' На карте '+kr(f.frad)+' — больше. Так бывает, если карту меняли в середине года (SKAT распределяет остаток на оставшиеся месяцы) или если вы исправили строки выше, но ещё не сохранили их на skat.dk.';
+  else if(+f.frad&&+f.frad<exp.frad-60)st='yel',m+=' На карте '+kr(f.frad)+' — меньше. Возможная причина та же: изменения в середине года или не сохранённые на skat.dk исправления.';
+  if(!+f.frad)st='yel',m+=' Загрузите PDF forskud, чтобы сравнить с картой.';
+  const base=forskudX(f),F0=card(y,base,c).fradY,d=(o)=>Math.round((card(y,{...base,...o},c).fradY-F0)/12);
+  m+=' Что меняет фрадраг (в месяц): зарплата +10 000 kr → '+sgn(d({am:base.am+10000}))+'; #347 +1 000 kr → '+sgn(d({r347:base.r347+1000}))+'; поездки или другие вычеты +1 000 kr → '+sgn(d({lign:base.lign+1000}))+'; проценты по кредиту +1 000 kr → '+sgn(d({kap:base.kap-1000}))+'.';
   set('frad',{st,rec:exp.frad,m})}
  return{out,F};
 }
@@ -503,7 +508,7 @@ function rowHTML(r,a){
  let calcBox='';
  if(r.calc)calcBox='<div class="calc"><b style="font-size:14px">Калькулятор поездок '+y+'</b><div class="grid" style="margin-top:6px"><div><label for="km">Км туда и обратно в день</label><input id="km" data-k="f.km" type="number" inputmode="numeric" value="'+esc(f.km||'')+'"></div><div><label for="days">Рабочих дней в году (реально)</label><input id="days" data-k="f.days" type="number" inputmode="numeric" value="'+esc(f.days||'')+'"><span class="hint">Обычно 200–215 после отпуска</span></div></div><p class="hint" id="befRes"></p></div>';
  return'<div class="rb '+cls+'" id="rb-'+r.k+'"><div class="rh"><span class="num'+(isNum?'':' auto')+'">'+(isNum?'#':'')+r.n+'</span><div><div class="rt">'+r.ru+'</div><span class="da">'+r.da+'</span>'+(r.fn?'<span class="hint">Налоговая карта (forskud, TastSelv): <b>felt '+r.felt+'</b> «'+r.fn+'»'+(isNum?' · годовой отчёт (årsopgørelse): <b>rubrik '+r.n+'</b>':'')+'</span>':'')+'</div></div>'+
- '<div class="rv"><div><label for="v-'+r.k+'">'+(r.k==='pen'?'Взносы за год, kr':r.k==='trk'?'Сейчас на карте, %':'Сейчас в forskud, kr')+'</label><input id="v-'+r.k+'" data-k="f.'+r.k+'" type="number" inputmode="decimal" value="'+esc(val||'')+'"'+(r.lock?' placeholder="заполняет SKAT"':'')+'></div>'+
+ '<div class="rv"><div>'+(r.g===3?'<label>Сейчас на карте (из PDF)</label><div class="recv"><b>'+(+val?(r.k==='trk'?val+' %':kr(val)):'—')+'</b><span class="hint" style="margin:0">Меняется только через строки выше</span></div>':'<label for="v-'+r.k+'">'+(r.k==='pen'?'Взносы за год, kr':'Сейчас в forskud, kr')+'</label><input id="v-'+r.k+'" data-k="f.'+r.k+'" type="number" inputmode="decimal" value="'+esc(val||'')+'"'+(r.lock?' placeholder="заполняет SKAT"':'')+'>')+'</div>'+
  '<div class="recv" id="rc-'+r.k+'">'+(showRec?'Рекомендуем<b>'+(r.k==='trk'?a.rec+' %':kr(a.rec))+'</b>'+(r.n!=='карта'?'<button data-take="'+r.k+'" style="min-height:36px;padding:4px 10px;margin-top:4px">Взять</button>':''):'')+'</div></div>'+
  '<p class="msg" id="ms-'+r.k+'"><b>'+({red:'Критично. ',yel:'Проверить. ',ok:'',gry:''}[a.st]||'')+'</b>'+esc(a.m)+'</p>'+calcBox+
  '<details class="ex"><summary>Что это и откуда цифра</summary><dl><dt>Что это</dt><dd>'+r.what+'</dd><dt>Почему важно</dt><dd>'+r.why+'</dd><dt>Где взять цифру</dt><dd>'+r.src+'</dd><dt>Как посчитать</dt><dd>'+r.how+'</dd></dl></details></div>';
