@@ -156,6 +156,7 @@ details.ex dl{margin:8px 0 0}details.ex dt{font-weight:600;margin-top:6px}detail
  <div class="big-btns" id="yearBtns"></div>
  <label for="year" class="hint">Или выберите год из списка</label>
  <select id="year" style="max-width:220px"></select>
+ <div class="rb gry" style="margin-top:22px"><b>Начать заново</b><p class="msg">Удаляет все загруженные отчёты, налоговые карты, зарплатные листы и настройки на этом устройстве. После этого загрузите все файлы заново.</p><div class="row" style="margin-top:8px"><button id="wipe" style="border-color:var(--r);color:var(--r)">Стереть все данные и начать заново</button></div><p class="hint" id="wipeMsg"></p></div>
  <div class="nav"><span></span><button class="p" data-go="1">Начать →</button></div>
 </section>
 
@@ -831,6 +832,8 @@ function start(d){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go!=null){go(+b.dataset.go);return}
+  if(b.id==='wipe'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Стереть все данные и начать заново'}},6000);return}
+   S=blank();pending=[];try{localStorage.removeItem(KEY)}catch(e){};showImp();full();save();$('wipeMsg').textContent='Все данные стёрты. Выберите год и нажмите «Начать».';b.dataset.arm='';b.textContent='Стереть все данные и начать заново';$('skatStat').textContent=$('skatStat2').textContent=$('pdfStat').textContent='';return}
   if(b.id==='delBad'){const L=slips(),bad=badSlips(L);S.slips[S.year]=L.filter(s=>!bad.includes(s));renderSlips();light();return}
   if(b.id==='delAll'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Точно удалить все листы? Нажмите ещё раз';return}S.slips[S.year]=[];renderSlips();light();return}
   if(b.dataset.year){S.year=+b.dataset.year;full();return}
