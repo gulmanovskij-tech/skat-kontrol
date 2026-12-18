@@ -176,7 +176,7 @@ details.ex dl{margin:8px 0 0}details.ex dt{font-weight:600;margin-top:6px}detail
 <section class="step" id="s2">
  <div class="kicker">Шаг 2 из 5</div>
  <h2>Загрузите налоговую карту на <span class="yy"></span> год</h2>
- <p class="lead">Forskudsopgørelse — то, что SKAT сейчас ожидает от вашего года. По ней ваш работодатель удерживает налог.</p>
+ <p class="lead">Forskudsopgørelse — то, что SKAT сейчас ожидает от вашего года. По ней ваш работодатель удерживает налог. Карту на следующий год SKAT заполняет сам по старым данным, и она часто неточная — программа сравнит её с вашим реальным прогнозом.</p>
  <div class="howto"><b>Как скачать с skat.dk:</b><ol><li>TastSelv → «Forskudsopgørelse».</li><li>Выберите <b><span class="yy"></span></b> год.</li><li>«Udskriv» → «Сохранить как PDF».</li></ol></div>
  <label class="upl" id="drop1b">Нажмите, чтобы выбрать PDF налоговой карты<input type="file" id="pdfSkat2" accept="application/pdf"></label>
  <p id="skatStat2" class="hint"></p>
@@ -206,6 +206,8 @@ details.ex dl{margin:8px 0 0}details.ex dt{font-weight:600;margin-top:6px}detail
    </div>
   </details>
  </div>
+ <div id="slipInfo"></div>
+ <div id="s3fut"></div>
  <div class="nav"><button data-go="2">← Назад</button><button class="p" data-go="4">Далее →</button></div>
 </section>
 
@@ -298,14 +300,14 @@ const befCalc=(y,km,days)=>{const r=(P[y]||P[2026]).km;km=+km||0;return km<=24?0
 /* ================= СОСТОЯНИЕ ================= */
 const KEY='skatctl.v1';
 const DEF_CFG={kom:0,kirke:0,enlig:false,ep32:false};
-const DEF_F={am:0,nonAm:0,r347:0,r31:0,r41:0,r42:0,r44:0,r50:0,r51:0,r52:0,r55:0,r58:0,pen:0,km:0,days:0,trk:0,frad:0,paidX:0,extra:0,mode:'avg'};
+const DEF_F={shDec:true,raise:0,off:0,am:0,nonAm:0,r347:0,r31:0,r41:0,r42:0,r44:0,r50:0,r51:0,r52:0,r55:0,r58:0,pen:0,km:0,days:0,trk:0,frad:0,paidX:0,extra:0,mode:'avg'};
 let S;
 const blank=()=>({year:new Date().getFullYear(),target:1500,cfg:{},f:{},slips:{},hist:[]});
 function migrate(d){
  d.target=d.target||1500;d.cfg=d.cfg||{};d.f=d.f||{};d.slips=d.slips||{};d.hist=d.hist||[];
  for(const y in d.f){const f=d.f[y];if(f.r42===undefined){const k=+f.kap||0;f.r31=Math.max(0,k);f.r42=Math.max(0,-k);f.r51=+f.lign||0}for(const k in DEF_F)if(f[k]===undefined)f[k]=DEF_F[k]}
  if(d.plan)for(const y in d.plan){const q=d.plan[y],f=d.f[y]||(d.f[y]={...DEF_F});if(!f.pen)f.pen=+q.pen||0;if(!f.km&&q.bef)f.befHint=+q.bef}
- for(const y in d.slips)(d.slips[y]||[]).forEach(s=>{if(!s.d&&s.m)s.d=s.m+'-28'});
+ for(const y in d.slips)(d.slips[y]||[]).forEach(s=>{if(!s.d&&s.m)s.d=s.m+'-28';if(!s.v)s.old=true});
  delete d.plan;return d;
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return null}
@@ -346,8 +348,20 @@ function slipFreq(L){
  const s=L[0];if(s){const a=Date.parse(s.p1||''),b=Date.parse(s.p2||'');if(!isNaN(a)&&!isNaN(b)){const n=(b-a)/DAY+1;return n<10?7:n<20?14:30.44}if(s.w)return 7}
  return 30.44;
 }
-function forecast(Lin){
- const y=S.year,f=fo(),c=cfg(),L=(Lin||slips()).filter(s=>dOf(s)!=null).sort((a,b)=>dOf(a)-dOf(b));
+/* основа прогноза для будущего года */
+function baseFor(y){
+ if(y<=curY)return null;
+ const f=fY(y);let src=null;
+ const cs=S.slips[curY]||[];
+ if(cs.length){const F=forecast(null,curY);src={am:F.am,r347:F.hasR?F.r347:histRef(y).r347,from:'зарплатные листы '+curY+' ('+F.n+' шт., прогноз на весь год)'}}
+ else{const l=histRef(y).last;if(l)src={am:+l.aAm,r347:+l.aR347||0,from:'årsopgørelse '+l.y}}
+ if(!src)return null;
+ const k=(1+(+f.raise||0)/100)*Math.max(0,12-(+f.off||0))/12;
+ return{...src,am:src.am*k,r347:src.r347*Math.max(0,12-(+f.off||0))/12,base:src.am,k};
+}
+function badSlips(L){const v=L.filter(s=>!s.old).map(s=>+s.am||0).sort((a,b)=>a-b),med=v[Math.floor(v.length/2)]||0;return L.filter(s=>s.old||(+s.am||0)>200000||(med&&(+s.am||0)>med*3.5))}
+function forecast(Lin,yy){
+ const y=yy||S.year,f=fY(y),c=cfgY(y),L0=(Lin||S.slips[y]||[]),bad=badSlips(L0),L=L0.filter(s=>!bad.includes(s)).filter(s=>dOf(s)!=null).sort((a,b)=>dOf(a)-dOf(b));
  const ambOf=s=>s.amb===''||s.amb==null?(+s.am||0)*.08:+s.amb;
  const sum=k=>L.reduce((a,s)=>a+(+s[k]||0),0);
  const sAm=sum('am'),sAmb=L.reduce((a,s)=>a+ambOf(s),0),sA=sum('askat'),sFr=sum('frad'),sR=sum('r347');
@@ -355,22 +369,32 @@ function forecast(Lin){
  const yEnd=Date.UTC(y,11,31);
  const lastEnd=L.length?Math.min(yEnd,Math.max(...L.map(endOf))):D0(y)-DAY;
  const remDays=Math.max(0,(yEnd-lastEnd)/DAY);
- const remN=remDays/freq;
+ const lastPay=L.length?dOf(L.at(-1)):null;
+ const remN=lastPay!=null&&L.at(-1).d?Math.max(0,Math.floor((yEnd-lastPay)/DAY/freq)):remDays/freq;
  const nWin=Math.max(1,Math.round(91/freq));
  const pick=f.mode==='ytd'?L:f.mode==='min'?(()=>{const w=L.slice(-Math.max(1,Math.round(182/freq)));return[w.reduce((a,s)=>(+s.am||0)<(+a.am||0)?s:a,w[0])]})():L.slice(-nWin);
  const n=pick.length||1;
- const mAm=pick.reduce((x,s)=>x+(+s.am||0),0)/n,mPaid=pick.reduce((x,s)=>x+(+s.askat||0)+ambOf(s),0)/n;
+ const reg=s=>Math.max(0,(+s.am||0)-(+s.shPaid||0)-(+s.fePaid||0));
+ const mAm=pick.reduce((x,s)=>x+reg(s),0)/n;
+ const mFr=pick.reduce((x,s)=>x+(+s.frad||0),0)/n,mTrk=(pick.at(-1)&&+pick.at(-1).trk)||0;
+ const mPaid=(mFr&&mTrk)?.08*mAm+Math.max(0,.92*mAm-mFr)*mTrk/100:pick.reduce((x,s)=>x+(+s.askat||0)+ambOf(s),0)/n;
+ const LS=L.at(-1)||{};
+ const ytdAm=Math.max(sAm,+LS.ytdAm||0),ytdAmb=Math.max(sAmb,+LS.ytdAmb||0),ytdA=Math.max(sA,+LS.ytdA||0);
+ const shs=L.filter(s=>s.sh!==''&&s.sh!=null).slice(-nWin);
+ const shExtra=(LS.shRest!==''&&LS.shRest!=null&&f.shDec!==false)?(+LS.shRest||0)+remN*(shs.reduce((a,s)=>a+(+s.sh||0),0)/(shs.length||1)):0;
+ const shWith=shExtra*.08+shExtra*.92*(mTrk||38)/100;
  const cu=cardUsed(y,f,c);
  const lastTrk=(L.length?+L.at(-1).trk:0)||cu.trk||38,ex=+f.extra||0;
- const am=(L.length?sAm+remN*mAm:+f.am||0)+ex;
+ const B=L.length?null:baseFor(y);
+ const am=(L.length?ytdAm+remN*mAm+shExtra:B?B.am:+f.am||0)+ex;
  const rs=L.filter(s=>s.r347!==''&&s.r347!=null);
  const rWin=rs.slice(-nWin);
- const r347=rs.length?sR+remN*(rWin.reduce((a,s)=>a+(+s.r347||0),0)/rWin.length):Math.max(+f.r347||0,histRef(y).r347);
- const paidYTD=sAmb+sA+(+f.paidX||0);
- const paid=(L.length?sAmb+sA+remN*mPaid+(+f.nonAm||0)*cu.trk/100:withheld(+f.am||0,cu.trk,cu.frad,f.nonAm))+ex*.08+ex*.92*lastTrk/100+(+f.paidX||0);
+ const r347=rs.length?sR+remN*(rWin.reduce((a,s)=>a+(+s.r347||0),0)/rWin.length):B?Math.max(B.r347,+f.r347||0):Math.max(+f.r347||0,histRef(y).r347);
+ const paidYTD=ytdAmb+ytdA+(+f.paidX||0);
+ const paid=(L.length?ytdAmb+ytdA+remN*mPaid+shWith+(+f.nonAm||0)*cu.trk/100:withheld(B?B.am:+f.am||0,cu.trk,cu.frad,f.nonAm))+ex*.08+ex*.92*lastTrk/100+(+f.paidX||0);
  const t=calc(y,actualX(y,f,am,r347),c);
  const remMonths=Math.round(remDays/30.44*10)/10;
- return{n:L.length,freq,lastEnd,remDays,remN,rem:remMonths,sAm,sFr,am,r347,paid,paidYTD,t,res:paid-t.total,L,lastTrk,cu,hasR:rs.length>0};
+ return{n:L.length,freq,lastEnd,remDays,remN,rem:remMonths,sAm,sFr,am,r347,paid,paidYTD,t,res:paid-t.total,L,lastTrk,cu,hasR:rs.length>0,B,shExtra,ytdAm,ytdA,ytdAmb,sumAm:sAm,LS,mAm};
 }
 
 /* ================= РУБРИКИ ================= */
@@ -426,15 +450,17 @@ function analyse(){
  /* 11 */
  {const v=+f.am||0;let rec=null,st='ok',m='';
   if(F.L.length){rec=Math.round(F.am/1000)*1000;m='По зарплатным листам за год выходит '+kr(F.am)+'.'}
+  else if(F.B){rec=Math.round(F.B.am/1000)*1000;m='Прогноз программы: '+kr(F.B.am)+' (основа — '+F.B.from+': '+kr(F.B.base)+(F.B.k!==1?', с учётом повышения и месяцев без зарплаты':'')+'). SKAT поставил '+kr(v)+'.'}
   else if(last){rec=null;m='Факт '+last.y+': '+kr(last.aAm)+'.'}
   const mg=(P[y]||P[2026]).br[0].g;
-  if(rec!=null&&v&&Math.abs(rec-v)/v>.05)st='yel',m+=' Отличается от forskud больше чем на 5 %. Для вас это почти не влияет на итог, но лучше поправить.';
+  if(rec!=null&&v&&Math.abs(rec-v)/v>.04)st='yel',m+=' Отличается больше чем на 4 % — лучше поправить. Если доход ниже порога mellemskat, на итог это влияет мало.';
   if(F.t.PI>mg&&forskudX(f).am*.92<mg)st='red',m+=' Доход выше порога '+(y>=2026?'mellemskat':'topskat')+' ('+kr(mg)+' после AM) — без исправления будет минус.';
   if(!v)st='red',m='Не заполнено.';
   set('am',{st,rec,m:m||'В порядке.'})}
  /* 347 */
  {const v=+f.r347||0;let rec=null,m='';
   if(F.hasR){rec=Math.round(F.r347/100)*100;m='По зарплатным листам за год ≈ '+kr(F.r347)+'.'}
+  else if(F.B&&F.B.r347>500){rec=Math.round(F.B.r347/100)*100;m='Прогноз программы ≈ '+kr(F.B.r347)+' (основа — '+F.B.from+').'}
   else{const r=H.map(h=>+h.aR347).filter(Boolean);if(r.length){rec=Math.round(r.slice(-2).reduce((a,b)=>a+b,0)/Math.min(2,r.length)/100)*100;m='Было: '+H.filter(h=>+h.aR347).map(h=>h.y+' — '+kr(h.aR347)).join(', ')+'.'}}
   let st='ok';
   if(rec!=null&&rec-v>3000)st='red',m+=' В forskud на '+kr(rec-v)+' меньше — это около '+kr((rec-v)*rateP)+' минуса.';
@@ -524,6 +550,7 @@ function renderSum(){
  }
  h+='<h3>Итог года при разной зарплате</h3><div class="wf">'+sc.map((s,i)=>{const v=o.r[i];return'<div><span>зарплата '+(s>0?'+':s<0?'−':'±')+Math.abs(Math.round(s*100))+' %</span><i style="width:'+(Math.abs(v)/mx*100)+'%;background:'+(v<0?'var(--r)':v<S.target?'var(--y)':'var(--g)')+'"></i><span class="'+(v<0?'neg':'pos')+'">'+sg(v)+'</span></div>'}).join('')+'</div>';
  h+='<p style="font-size:15px">Худший вариант: <b class="'+(mn<0?'neg':'pos')+'">'+sg(mn)+'</b>'+(late?'':' (с исправлениями выше)')+'.</p>';
+ if(y>curY)h+='<h3>Когда проверить карту снова</h3><ul class="todo"><li><b>Январь '+y+'</b> — после первой зарплаты: загрузите лист в программу (год '+y+').</li><li><b>Март '+y+'</b> — придёт årsopgørelse '+(y-1)+': загрузите её на шаге 1, прогноз станет точнее.</li><li><b>При любом изменении</b> — новая работа, повышение, кредит, переезд, декрет: исправьте forskud сразу, а не в конце года.</li><li><b>Каждый месяц</b> — загружайте зарплатные листы, программа скажет, всё ли в порядке.</li></ul>';
  $('sum').innerHTML=h;
 }
 
@@ -544,7 +571,8 @@ const MONTHS=['янв','фев','мар','апр','май','июн','июл','а
 const monOf=s=>{const t=dOf(s);return t==null?'—':MONTHS[new Date(t).getUTCMonth()]+' '+new Date(t).getUTCFullYear()};
 function renderSlips(){
  const L=slips().sort((a,b)=>(dOf(a)||0)-(dOf(b)||0));
- $('slipT').tBodies[0].innerHTML=L.map((s,i)=>'<tr>'+SF.map(k=>k==='m'?'<td id="mo'+i+'">'+monOf(s)+'</td>':'<td><input data-s="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(s[k]??'')+'" aria-label="'+k+'"'+(k==='per'?' style="text-align:left;min-width:7em"':'')+'></td>').join('')+'<td><button class="del" data-del="'+i+'" aria-label="Удалить">✕</button></td></tr>').join('')||'<tr><td colspan="11" style="text-align:left;color:var(--mut)">Пока нет листов за '+S.year+' год.</td></tr>';
+ const bad=badSlips(L);
+ $('slipT').tBodies[0].innerHTML=L.map((s,i)=>'<tr'+(bad.includes(s)?' style="background:var(--rb)" title="Не учитывается"':'')+'>'+SF.map(k=>k==='m'?'<td id="mo'+i+'">'+monOf(s)+'</td>':'<td><input data-s="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(s[k]??'')+'" aria-label="'+k+'"'+(k==='per'?' style="text-align:left;min-width:7em"':'')+'></td>').join('')+'<td><button class="del" data-del="'+i+'" aria-label="Удалить">✕</button></td></tr>').join('')||'<tr><td colspan="11" style="text-align:left;color:var(--mut)">Пока нет листов за '+S.year+' год.</td></tr>';
  renderSlipFoot();
 }
 function renderSlipFoot(){
@@ -562,7 +590,9 @@ function renderChange(F){
  let h='<h3>После этого листа</h3>';
  const cardFr=+f.frad||F.cu.frad,monthsCov=Math.max(1,(F.lastEnd-D0(y))/DAY/30.44);
  if(cardFr&&F.sFr>cardFr*monthsCov*1.15)h+='<div class="rb red"><b>Фрадраг используется больше, чем положено</b><span class="da">Hovedkort / bikort</span><p class="msg">По листам вычтено '+kr(F.sFr)+', а по карте за этот период положено около '+kr(cardFr*monthsCov)+'. Так бывает при двух работах, если обе используют hovedkort. Фрадраг можно использовать только у одного работодателя — у второго должна быть bikort (TastSelv → Forskudsopgørelse → «Skattekort»).</p></div>';
- if(F.res<0&&(F.remDays<=31||(y===curY&&today.getMonth()===11)))h+='<div class="rb red"><b>Внесите frivillig indbetaling '+kr(Math.ceil((S.target-F.res)/100)*100)+' до 31 декабря</b><span class="da">TastSelv → Betaling → Frivillig indbetaling</span><p class="msg">Оплата до 1 января — без процентов. Лишнее вернут весной.</p></div>';
+ const lateY=F.remDays<=31||(y===curY&&today.getMonth()===11);
+ if(lateY&&F.res>=0&&F.res<S.target)h+='<div class="rb yel"><b>Плюс небольшой: '+sg(F.res)+'</b><span class="da">Frivillig indbetaling</span><p class="msg">Менять forskud уже поздно. Для запаса можно до 31 декабря внести frivillig indbetaling '+kr(Math.ceil((S.target-F.res)/100)*100)+' (TastSelv → Betaling) — без процентов, лишнее вернут весной. Не обязательно.</p></div>';
+ else if(F.res<0&&lateY)h+='<div class="rb red"><b>Внесите frivillig indbetaling '+kr(Math.ceil((S.target-F.res)/100)*100)+' до 31 декабря</b><span class="da">TastSelv → Betaling → Frivillig indbetaling</span><p class="msg">Оплата до 1 января — без процентов. Лишнее вернут весной.</p></div>';
  else if(F.res>=S.target&&F.res<=S.target+5000)h+='<div class="rb"><b class="pos">Всё в порядке: прогноз '+sg(F.res)+'</b><p class="msg">Ничего менять не нужно. Проверьте снова после следующего листа.</p></div>';
  else if(F.remDays>31){
   const r347=Math.max(+f.r347||0,Math.round(F.r347/100)*100);
@@ -575,7 +605,7 @@ function renderChange(F){
   const rows=[];
   if(Math.abs(am-f.am)>=1000)rows.push(['11','Зарплата за год','Lønindkomst, fri telefon og fri bil mv.',f.am,am]);
   if(Math.abs(r347-(+f.r347||0))>=1000)rows.push(['347','Aldersopsparing/gruppeliv','Arbg. alderspens., gruppeliv fratrukket i løn',+f.r347||0,r347]);
-  h+='<div class="rb '+(F.res<0?'red':'yel')+'"><b>'+(F.res<0?'Прогноз минус '+kr(-F.res)+' — исправьте forskud сейчас':'Переплата '+kr(F.res)+' — больше нужного')+'</b>';
+  h+='<div class="rb '+(F.res<0?'red':'yel')+'"><b>'+(F.res<0?'Прогноз минус '+kr(-F.res)+' — исправьте forskud сейчас':F.res<S.target?'Плюс всего '+kr(F.res)+' — меньше желаемого запаса':'Переплата '+kr(F.res)+' — больше нужного')+'</b>';
   h+=rows.length?'<div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Рубрика на skat.dk</th><th>Сейчас</th><th>Поставить</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>#'+r[0]+'</b> '+r[1]+'<span class="da">'+r[2]+'</span></td><td>'+kr(r[3])+'</td><td><b>'+kr(r[4])+'</b></td></tr>').join('')+'</tbody></table></div><p class="msg">После сохранения SKAT пересчитает карту на оставшиеся ≈ '+F.rem+' мес. Проверка: загрузите новый PDF forskud в разделе 1.</p>':'<p class="msg">Доход в forskud уже правильный. Переплата идёт из вычетов, которые SKAT добавит весной (ekstra pensionsfradrag, befordring). Чтобы получать их каждый месяц, впишите befordring в #51.</p>';
   h+='</div>';
  }
@@ -666,8 +696,7 @@ async function importSkat(files){
     const r=parseForskud(t);if(!r.year)throw new Error('не нашёл год на карте');
     const f=fY(r.year);['am','r347','r31','r41','r42','r44','r50','r51','r52','frad','trk'].forEach(k=>{if(r[k]!=null)f[k]=r[k];else if(['r41','r42','r44','r31','r51'].includes(k))f[k]=0});
     if(r.kom!=null){cfgY(r.year).kom=r.kom;cfgY(r.year).kirke=r.kirke||0}
-    S.year=r.year;$('year').value=r.year;
-    msgs.push('Forskud '+r.year+': доход '+kr(r.am)+', #347 '+kr(r.r347)+', карта '+r.trk+' % / '+kr(r.frad)+' в мес.');
+    msgs.push((r.year!==S.year?'⚠ Это карта на '+r.year+' год, а выбран '+S.year+' — сохранена в '+r.year+'. ':'')+'Forskud '+r.year+': доход '+kr(r.am)+', #347 '+kr(r.r347)+', карта '+r.trk+' % / '+kr(r.frad)+' в мес.');
    }else throw new Error('это не forskudsopgørelse и не årsopgørelse');
   }catch(e){msgs.push(file.name+': '+e.message)}
  }
@@ -707,14 +736,29 @@ function parseSlip(t){
   if(!r.r347&&/(alders\s*-?\s*ops|gruppeliv)/i.test(l)){ns=first(l,/(alders\s*-?\s*ops\S*|gruppeliv\S*)/i);const v=ns.find(v=>v>=10&&v<50000);if(v)r.r347=v}
   if(!r.pen&&/pension/i.test(l)&&!/%/.test(l)){ns=first(l,/pension\S*/i);const v=ns.find(v=>v>=50&&v<100000);if(v)r.pen=v}
  }
+ /* структурированные листы (Danløn/ProLøn и похожие): «AM-bidrag grundlag 8% beløb» */
+ const M=(re,i=1)=>{const m=t.match(re);return m?N(m[i]):null};
+ const amL=t.match(/\bAM-bidrag\s+([\d.]+,\d{2})\s+8\s*%\s+-?([\d.]+,\d{2})/i);if(amL){r.am=N(amL[1]);r.amb=N(amL[2])}
+ const asL=t.match(/\bA-skat\s+([\d.]+,\d{2})\s+(\d{1,2}(?:,\d+)?)\s*%\s+-?([\d.]+,\d{2})/i);if(asL){r.askat=N(asL[3]);r.trk=N(asL[2])}
+ const fr=t.match(/Skattefradrag\s*\((Hovedkort|Bikort)\)\s+([\d.]+,\d{2})/i);if(fr){r.frad=N(fr[2]);r.kort=fr[1]}
+ if(/bikort/i.test(t)&&!r.kort)r.kort='Bikort';
+ const pd=t.match(/udbetalingsdato[\s\S]{0,80}?(\d{2})\.(\d{2})\.(\d{4})/i);if(pd)r.d=pd[3]+'-'+pd[2]+'-'+pd[1];
+ const pn=M(/Pension overføres[^\n]*?\)\s+([\d.]+,\d{2})/i);if(pn!=null)r.pen=pn;
+ r.sh=M(/Søgnehelligdag,?\s*opsparet\s+[\d.]+,\d{2}\s+[\d,]+\s*%\s+([\d.]+,\d{2})/i)??'';
+ const shr=t.match(/\n\s*Søgnehelligdag\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})/i);r.shRest=shr?N(shr[3]):'';
+ r.shPaid=(t.match(/SH-betaling\s+([\d.]+,\d{2})/gi)||[]).reduce((a,x)=>a+N(x.match(/([\d.]+,\d{2})/)[1]),0)||'';
+ r.fePaid=(t.match(/(?:Feriepenge før skat|Feriepenge udbetalt|Ferietillæg udbetalt)\s+([\d.]+,\d{2})/gi)||[]).reduce((a,x)=>a+N(x.match(/([\d.]+,\d{2})\s*$/)[1]),0)||'';
+ const fer=t.match(/\n\s*Feriepenge\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})\s+([\d.]+,\d{2})/i);r.feRest=fer?N(fer[3]):'';
+ r.sick=(t.match(/Sygeløn[^\n]*?([\d.]+,\d{2})\s*(?:\n|$)/gi)||[]).reduce((a,x)=>a+N(x.match(/([\d.]+,\d{2})\s*$/m)[1]),0)||'';
+ r.ytdAm=M(/AM-grundlag\s+([\d.]+,\d{2})/i)??'';r.ytdAmb=M(/AM-bidrag,\s*samlet\s+([\d.]+,\d{2})/i)??'';r.ytdA=M(/A-skat,\s*samlet\s+([\d.]+,\d{2})/i)??'';
  if(!r.amb&&r.am)r.amb=Math.round(r.am*.08);return r;
 }
 let pending=[];
-const dupOf=r=>{const y=(r.d||'').slice(0,4);return(S.slips[y]||[]).some(s=>s.d===r.d&&Math.round(+s.am||0)===Math.round(+r.am||0))};
-function saveSlip(r){const {name,text,...s}=r;if(dupOf(s))return false;const y=+(s.d||'').slice(0,4)||S.year;(S.slips[y]=S.slips[y]||[]).push(s);return y}
+const dupOf=r=>{const y=(r.d||'').slice(0,4);return(S.slips[y]||[]).some(s=>!s.old&&s.d===r.d&&Math.round(+s.am||0)===Math.round(+r.am||0))};
+function saveSlip(r){const {name,text,...s}=r;s.v=2;if(dupOf(s))return false;const y=+(s.d||'').slice(0,4)||S.year;(S.slips[y]=S.slips[y]||[]).push(s);return y}
 const PL=[['d','Дата выплаты'],['per','Неделя / период'],['am','Брутто'],['amb','AM-bidrag'],['askat','A-skat'],['frad','Фрадраг'],['trk','Trækprocent'],['pen','Пенсия'],['r347','Aldersops./gruppeliv']];
 function showImp(){
- $('impBox').innerHTML=(pending.length>1?'<div class="row" style="margin-top:10px"><button class="p" id="okAll">Сохранить все ('+pending.length+')</button></div>':'')+pending.map((r,i)=>'<div class="impc"><b>Найдено в «'+esc(r.name)+'»</b> — проверьте:<div class="grid" style="margin-top:8px">'+PL.map(([k,l])=>'<div><label for="p'+i+k+'">'+l+'</label><input id="p'+i+k+'" data-p="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(r[k])+'"></div>').join('')+'</div><p class="hint">Попадёт в: <b>'+monOf(r)+'</b>'+(r.p1||r.p2?' · период '+esc(r.p1||'?')+' … '+esc(r.p2||'?'):'')+(dupOf(r)?' · <span class="neg">такой лист уже есть</span>':'')+'</p><div class="row" style="margin-top:10px"><button class="p" data-ok="'+i+'">Сохранить</button><button data-no="'+i+'">Отмена</button></div><details style="margin-top:6px"><summary>Текст из PDF</summary><pre style="font-size:12px;max-height:200px">'+esc(r.text.slice(0,4000))+'</pre></details></div>').join('');
+ $('impBox').innerHTML=(pending.length>1?'<div class="row" style="margin-top:10px"><button class="p" id="okAll">Сохранить все ('+pending.length+')</button></div>':'')+pending.map((r,i)=>'<div class="impc"><b>Найдено в «'+esc(r.name)+'»</b> — проверьте:<div class="grid" style="margin-top:8px">'+PL.map(([k,l])=>'<div><label for="p'+i+k+'">'+l+'</label><input id="p'+i+k+'" data-p="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(r[k])+'"></div>').join('')+'</div><p class="hint">Попадёт в: <b>'+monOf(r)+'</b>'+(r.p1||r.p2?' · период '+esc(r.p1||'?')+' … '+esc(r.p2||'?'):'')+(dupOf(r)?' · <span class="neg">такой лист уже есть</span>':'')+([r.shRest!==''&&r.shRest!=null?'SH накоплено '+kr(r.shRest):'',+r.shPaid?'SH выплачено '+kr(r.shPaid):'',+r.fePaid?'отпускные '+kr(r.fePaid):'',+r.sick?'больничные '+kr(r.sick):'',+r.ytdAm?'с начала года '+kr(r.ytdAm):''].filter(Boolean).join(' · ').replace(/^(.)/,'<br>Также: $1'))+'</p><div class="row" style="margin-top:10px"><button class="p" data-ok="'+i+'">Сохранить</button><button data-no="'+i+'">Отмена</button></div><details style="margin-top:6px"><summary>Текст из PDF</summary><pre style="font-size:12px;max-height:200px">'+esc(r.text.slice(0,4000))+'</pre></details></div>').join('');
 }
 async function importSlips(files){
  for(const f of files){$('pdfStat').textContent='Читаю '+f.name+'…';try{const t=await pdfText(f);pending.push({...parseSlip(t),name:f.name,text:t});$('pdfStat').textContent=t.trim()?'Проверьте числа ниже и нажмите «Сохранить».':'В PDF нет текста (скан) — введите вручную.'}catch(e){$('pdfStat').textContent='Не удалось прочитать: '+e.message}}
@@ -736,12 +780,38 @@ function renderSteps(){
  document.querySelectorAll('.yy').forEach(e=>e.textContent=S.year);
  const fut=S.year>curY;
  $('s3body').style.display=fut?'none':'';
- $('s3lead').textContent=fut?'Для '+S.year+' года зарплатных листов ещё нет — этот шаг пропускается. Нажмите «Далее».':'Все листы с начала года — недельные, за 14 дней или месячные. Программа сама найдёт дату выплаты, неделю и суммы и разложит по месяцам.';
+ $('s3lead').textContent=fut?'Для '+S.year+' года зарплатных листов ещё нет. Программа построит прогноз по свежим данным и сравнит его с тем, что SKAT поставил в карту. Ответьте на два вопроса.':'Все листы с начала года — недельные, за 14 дней или месячные. Программа сама найдёт дату выплаты, неделю и суммы и разложит по месяцам.';
  $('yearBtns').innerHTML=[curY,curY+1].filter(y=>P[y]).map(y=>'<button data-year="'+y+'" class="'+(y===S.year?'on':'')+'">'+y+(y===curY?'<span>Текущий год: проверить, будет ли плюс, и что сделать до 31 декабря</span>':'<span>Следующий год: правильно заполнить налоговую карту</span>')+'</button>').join('');
 }
+function renderSlipInfo(){
+ const box=$('slipInfo');if(!box)return;const L=slips();if(!L.length||S.year>curY){box.innerHTML='';return}
+ const F=forecast(),LS=F.LS,y=S.year,it=[];
+ const li=(cls,t,p)=>it.push('<div class="rb '+cls+'" style="margin-top:8px"><b>'+t+'</b><p class="msg">'+p+'</p></div>');
+ const bad=badSlips(L);
+ if(bad.length)li('red','Найдено '+bad.length+' неправильных или старых листов — они НЕ учитываются','Это листы, загруженные старой версией программы или с явно неверной суммой (выделены красным в таблице). Удалите их и загрузите PDF заново.<div class="row" style="margin-top:8px"><button class="p" id="delBad">Удалить неправильные листы ('+bad.length+')</button></div>');
+ const ago=(Date.now()-(dOf(LS)||0))/DAY;
+ if(y===curY&&ago>45)li('red','Последний лист — от '+new Date(dOf(LS)).toLocaleDateString('ru-RU',{timeZone:'UTC'}),'Загрузите листы и за следующие месяцы: сейчас прогноз до конца года строится по среднему, а реальные выплаты могли быть другими.');
+ if(+LS.ytdAm)li(F.ytdAm-F.sumAm>1000?'yel':'','С начала года по последнему листу ('+esc(LS.per||LS.d)+')','Брутто (AM-grundlag) '+kr(LS.ytdAm)+', A-skat '+kr(LS.ytdA)+', AM-bidrag '+kr(LS.ytdAmb)+'.'+(F.ytdAm-F.sumAm>1000?' Загруженные листы дают на '+kr(F.ytdAm-F.sumAm)+' меньше — каких-то листов не хватает (например, выплата в начале января). Не страшно: программа берёт суммы «с начала года» из последнего листа.':' Совпадает с суммой загруженных листов ✓'));
+ if(LS.shRest!==''&&LS.shRest!=null)li('yel','Søgnehelligdag — накопление на праздники и выплату в конце года','Сейчас накоплено '+kr(LS.shRest)+', и каждые 2 недели добавляется около '+kr(LS.sh||0)+'. С этих денег налог ещё не удержан: его удержат, когда их выплатят (на праздники и остаток — в конце года). До конца '+y+' ожидается ещё ≈ <b>'+kr(F.shExtra)+'</b> — программа уже добавила это в доход за год.<label class="chk" style="margin-top:8px"><input type="checkbox" data-k="f.shDec"'+(fo().shDec!==false?' checked':'')+'> Остаток выплачивают в декабре (снимите, если в январе следующего года)</label>');
+ if(LS.feRest!==''&&LS.feRest!=null)li('','Feriepenge — отпускные на счёте фирмы','Остаток '+kr(LS.feRest)+'. Выплачиваются, когда вы берёте отпуск, вместо обычной зарплаты, и облагаются в момент выплаты по вашей налоговой карте. На итог года почти не влияют.');
+ const sk=L.reduce((a,s)=>a+(+s.sick||0),0);if(sk)li('','Больничные от работодателя','В этом году '+kr(sk)+' — облагаются как обычная зарплата (с AM-bidrag и фрадрагом). Если когда-то будут sygedagpenge от коммуны — это другое: впишите их на шаге 4 в строку #16.');
+ if(L.some(s=>/bikort/i.test(s.kort||'')))li('red','На каком-то листе Bikort','С Bikort фрадраг не вычитается. Если это ваша основная работа — проверьте карту в TastSelv.');
+ li('','Пенсия и строка #347','Взносы в пенсию (ваши 2 % + фирмы) не облагаются в момент выплаты. Но часть пенсионной компании направляет в aldersopsparing и страховку — эта часть облагается и попадает в строку #347 årsopgørelse. В зарплатном листе её не видно. В 2023–2025 было 15–17,5 тыс. kr в год. Точно посмотреть можно на pensionsinfo.dk.');
+ box.innerHTML='<h3>Разбор зарплатных листов</h3>'+it.join('')+'<div class="row" style="margin-top:12px"><button id="delAll">Удалить все листы за '+y+' год</button></div>';
+}
+function renderFut(){
+ const box=$('s3fut'),y=S.year;
+ if(y<=curY){box.innerHTML='';return}
+ const f=fo(),B=baseFor(y),cs=(S.slips[curY]||[]).length;
+ let h='<div class="howto"><b>Откуда прогноз:</b> '+(B?B.from+' — зарплата '+kr(B.base)+' за год.':'нет данных. Загрузите на шаге 1 årsopgørelse или выберите год '+curY+' и загрузите зарплатные листы.')+(cs?'':' <span class="hint">Точнее всего — по зарплатным листам '+curY+' года: выберите вверху год '+curY+', загрузите листы и вернитесь сюда.</span>')+'</div>';
+ h+='<div class="grid"><div><label for="q-raise">Насколько изменится зарплата в '+y+' году, %</label><input id="q-raise" data-k="f.raise" type="number" step="0.5" inputmode="decimal" value="'+esc(f.raise||'')+'"><span class="hint">Обычное повышение 2–4 %. Если не знаете — оставьте пустым</span></div><div><label for="q-off">Месяцев без зарплаты</label><input id="q-off" data-k="f.off" type="number" step="0.5" inputmode="decimal" value="'+esc(f.off||'')+'"><span class="hint">Отпуск без оплаты, декрет, безработица. Обычно 0</span></div></div>';
+ h+='<p style="font-size:17px;margin-top:14px" id="futRes"></p>';
+ box.innerHTML=h;updFut();
+}
+function updFut(){const e=$('futRes');if(!e)return;const B=baseFor(S.year),f=fo();e.innerHTML=B?'Ожидаемая зарплата в '+S.year+': <b>'+kr(B.am)+'</b>. SKAT поставил в карту: <b>'+kr(f.am)+'</b>'+(+f.am&&Math.abs(B.am-f.am)/f.am>.04?' — <span class="neg">отличается</span>, исправим на шаге 4.':' — <span class="ok">близко</span>.'):''}
 function go(n){S.step=n;renderSteps();save();window.scrollTo(0,0)}
-function light(){const F=forecast();renderHero(F);refreshRows();renderSum();renderChange(F);renderTrend();renderFsum();save()}
-function full(){renderSteps();$('showAll').checked=!!S.showAll;$('year').value=S.year;$('f.mode').value=fo().mode;$('f.extra').value=fo().extra||'';$('f.paidX').value=fo().paidX||'';renderRows();renderSlips();renderHist();light()}
+function light(){updFut();renderSlipInfo();const F=forecast();renderHero(F);refreshRows();renderSum();renderChange(F);renderTrend();renderFsum();save()}
+function full(){renderSteps();renderFut();$('showAll').checked=!!S.showAll;$('year').value=S.year;$('f.mode').value=fo().mode;$('f.extra').value=fo().extra||'';$('f.paidX').value=fo().paidX||'';renderRows();renderSlips();renderHist();light()}
 function setK(k,v){const[a,b]=k.split('.');if(!b)S[a]=v;else(a==='cfg'?cfg():fo())[b]=v}
 
 function start(d){
@@ -761,6 +831,8 @@ function start(d){
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go!=null){go(+b.dataset.go);return}
+  if(b.id==='delBad'){const L=slips(),bad=badSlips(L);S.slips[S.year]=L.filter(s=>!bad.includes(s));renderSlips();light();return}
+  if(b.id==='delAll'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Точно удалить все листы? Нажмите ещё раз';return}S.slips[S.year]=[];renderSlips();light();return}
   if(b.dataset.year){S.year=+b.dataset.year;full();return}
   if(b.dataset.take){const k=b.dataset.take,{out}=analyse();fo()[k]=out[k].rec;$('v-'+k).value=out[k].rec;light()}
   else if(b.dataset.del!=null){slips().splice(+b.dataset.del,1);renderSlips();light()}
@@ -774,7 +846,7 @@ function start(d){
  $('showAll').onchange=e=>{S.showAll=e.target.checked;refreshRows();save()};
  $('pdfSlip').onchange=e=>{importSlips([...e.target.files]);e.target.value=''};
  [['drop1',importSkat],['drop1b',importSkat],['drop2',importSlips]].forEach(([id,fn])=>{const d=$(id);['dragover','dragenter'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.classList.add('on')}));['dragleave','drop'].forEach(x=>d.addEventListener(x,e=>{e.preventDefault();d.classList.remove('on')}));d.addEventListener('drop',e=>fn([...e.dataTransfer.files].filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))))});
- $('addRow').onclick=()=>{const L=slips().sort((a,b)=>(dOf(a)||0)-(dOf(b)||0)),l=L.at(-1),F=forecast();const d=l&&dOf(l)!=null?new Date(dOf(l)+Math.round(F.freq)*DAY).toISOString().slice(0,10):S.year+'-01-31';L.push({d,per:'',...Object.fromEntries(['am','amb','askat','frad','trk','pen','r347'].map(k=>[k,l?l[k]:'']))});renderSlips();light()};
+ $('addRow').onclick=()=>{const L=slips().sort((a,b)=>(dOf(a)||0)-(dOf(b)||0)),l=L.at(-1),F=forecast();const d=l&&dOf(l)!=null?new Date(dOf(l)+Math.round(F.freq)*DAY).toISOString().slice(0,10):S.year+'-01-31';L.push({v:2,d,per:'',...Object.fromEntries(['am','amb','askat','frad','trk','pen','r347'].map(k=>[k,l?l[k]:'']))});renderSlips();light()};
  $('parseT').onclick=()=>{const t=$('pasteT').value;if(!t.trim())return;pending.push({...parseSlip(t),name:'текст',text:t});$('pasteT').value='';showImp()};
  $('addHist').onclick=()=>{const ys=S.hist.map(h=>+h.y);let y=curY-1;while(ys.includes(y))y--;S.hist.push({y,aAm:'',aR347:'',aLign:'',aKap:'',aPen:'',paid:'',res:''});renderHist();save()};
  $('copyExp').onclick=async()=>{const t=JSON.stringify(S);$('exp').value=t;try{await navigator.clipboard.writeText(t);$('dataMsg').textContent='Скопировано.'}catch(e){$('dataMsg').textContent='Текст в поле — скопируйте вручную.'}};
