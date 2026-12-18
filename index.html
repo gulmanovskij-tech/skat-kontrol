@@ -216,7 +216,7 @@ details.ex dl{margin:8px 0 0}details.ex dt{font-weight:600;margin-top:6px}detail
 <section class="step" id="s4">
  <div class="kicker">Шаг 4 из 5</div>
  <h2>Проверьте строки налоговой карты</h2>
- <p class="lead">Красным — то, что даст минус, жёлтым — что стоит проверить. Номер с решёткой (#347) — это номер строки на skat.dk, а датское название написано под русским.</p>
+ <p class="lead">Красным — то, что даст минус, жёлтым — что стоит проверить. Номер на чёрной метке (#42) — номер строки в годовом отчёте (årsopgørelse, «rubrik»). В налоговой карте (forskudsopgørelse) в TastSelv у той же строки другой номер — «felt». Оба номера и датское название написаны под каждой строкой: при исправлении карты ищите <b>felt</b>.</p>
  <div class="legend"><span><i style="background:var(--r)"></i>Критично</span><span><i style="background:var(--y)"></i>Проверить</span><span><i style="background:var(--g)"></i>В порядке</span></div>
  <div class="row" style="margin:6px 0 10px;justify-content:space-between"><label class="chk"><input type="checkbox" id="showAll"> Показать все строки, а не только важные</label><button id="restoreF" style="min-height:38px;padding:6px 12px;font-size:14px">↺ Вернуть цифры из PDF налоговой карты</button></div><p class="hint" id="restoreMsg"></p>
  <div id="rows"></div>
@@ -403,37 +403,37 @@ const G=[
  ['Доход','Personlig indkomst'],['Проценты','Kapitalindkomst'],['Вычеты','Ligningsmæssige fradrag'],['Налоговая карта — результат','Skattekort']
 ];
 const RUB=[
- {k:'am',n:'11',g:0,ru:'Зарплата за год, до AM-bidrag',da:'Lønindkomst, fri telefon og fri bil mv.',
+ {fn:'Lønindkomst, fri telefon og fri bil mv.',felt:'201',k:'am',n:'11',g:0,ru:'Зарплата за год, до AM-bidrag',da:'Lønindkomst, fri telefon og fri bil mv.',
   what:'Вся зарплата за год до вычета AM-bidrag 8 %: оклад, сверхурочные, бонусы, feriepenge, ferietillæg, налогооблагаемые льготы.',
   why:'По этой сумме SKAT считает AM-bidrag, налог и beskæftigelsesfradrag. Для вас (ниже порога mellemskat) неточность здесь почти не даёт минуса, но сильно влияет, если доход переходит порог.',
   src:'Зарплатные листы: строка «AM-indkomst»/«AM-grundlag» с начала года (år til dato). Или eIndkomst в TastSelv.',
   how:'Сумма брутто с начала года + брутто за месяц × оставшиеся месяцы + ожидаемые бонусы.'},
- {k:'nonAm',n:'16',g:0,ru:'Пенсия, SU, dagpenge, sygedagpenge',da:'Pensioner, SU og dagpenge mv.',
+ {fn:'Sygedagpenge og arbejdsløshedsdagpenge',felt:'304',k:'nonAm',n:'16',g:0,ru:'Пенсия, SU, dagpenge, sygedagpenge',da:'Pensioner, SU og dagpenge mv.',
   what:'Доход без AM-bidrag: пособие по безработице (dagpenge), больничные от коммуны (sygedagpenge), SU, пенсии.',
   why:'С него нет beskæftigelsesfradrag. Если в году были месяцы на dagpenge или больничном, а в forskud всё указано как зарплата, — частая причина минуса.',
   src:'Выписки A-kasse, коммуны, пенсионной компании; eIndkomst в TastSelv.',how:'Сумма за год до налога. Программа считает, что налог с этого дохода удерживается по trækprocent без фрадрага (как на bikort) — с запасом.'},
- {k:'r347',n:'347',g:0,ru:'Aldersopsparing и страхование жизни из зарплаты',da:'Arbg. alderspens., gruppeliv fratrukket i løn',
+ {fn:'Arbg. alderspens., gruppeliv fratrukket i løn',felt:'347',k:'r347',n:'347',g:0,ru:'Aldersopsparing и страхование жизни из зарплаты',da:'Arbg. alderspens., gruppeliv fratrukket i løn',
   what:'Взносы на aldersopsparing (пенсия без вычета), групповое страхование жизни и здоровья, которые работодатель удерживает из зарплаты.',
   why:'Налог с этой суммы в течение года не удерживается — он весь приходит в årsopgørelse. Если в forskud стоит меньше реального, будет минус примерно 38 % от разницы.',
   src:'Зарплатный лист: строки «Aldersopsparing», «Gruppeliv», «Sundhedsforsikring» (с начала года). Прошлые årsopgørelser, строка «rubrik 347».',
   how:'Сумма за месяц × 12 (или значение из прошлой årsopgørelse, если взносы не менялись).'},
- {k:'r31',n:'31',g:1,ru:'Проценты, полученные от банка',da:'Renteindtægter af indestående i pengeinstitut mv.',
+ {fn:'Renteindtægter (pengeinstitut, obligationer)',felt:'233',k:'r31',n:'31',g:1,ru:'Проценты, полученные от банка',da:'Renteindtægter af indestående i pengeinstitut mv.',
   what:'Проценты на сбережения, облигации.',why:'Увеличивают налог. Обычно маленькая сумма.',src:'Банк присылает в SKAT сам; смотрите прошлую årsopgørelse (rubrik 31).',how:'Как в прошлом году, если сбережения не менялись.'},
- {k:'r41',n:'41',g:1,ru:'Проценты по ипотеке (realkredit)',da:'Renteudgifter til realkreditinstitutter',
+ {fn:'Renteudgifter til realkreditinstitutter',felt:'483',k:'r41',n:'41',g:1,ru:'Проценты по ипотеке (realkredit)',da:'Renteudgifter til realkreditinstitutter',
   what:'Проценты (не погашение долга!) по ипотеке в realkredit.',why:'Уменьшают налог примерно на 33 %. Если указать больше реального — минус.',src:'Годовая выписка realkredit или банк в интернет-банке: «renter i år».',how:'Ежемесячные проценты × 12 (без погашения долга и взносов).'},
- {k:'r42',n:'42',g:1,ru:'Проценты по кредитам в банке',da:'Renteudgifter til pengeinstitutter',
+ {fn:'Renteudg. pengeinstitut, pantebreve i depot',felt:'481',k:'r42',n:'42',g:1,ru:'Проценты по кредитам в банке',da:'Renteudgifter til pengeinstitutter',
   what:'Проценты по автокредиту, потребкредиту, овердрафту в банке.',why:'Уменьшают налог примерно на 33 %. Без этой строки SKAT вернёт деньги только весной; с ней — каждый месяц.',src:'Интернет-банк: годовой отчёт по кредиту («årsoversigt», «renteudgifter»). Прошлые årsopgørelser, rubrik 42.',how:'Проценты за прошлый год, скорректированные на изменения долга.'},
- {k:'r44',n:'44',g:1,ru:'Проценты по другим долгам',da:'Renteudgifter af anden gæld',
+ {fn:'Renteudgifter af anden gæld',felt:'485',k:'r44',n:'44',g:1,ru:'Проценты по другим долгам',da:'Renteudgifter af anden gæld',
   what:'Проценты по займам у частных лиц, лизингу и т.п., о которых SKAT не знает.',why:'Уменьшают налог. Нужен договор, если SKAT спросит.',src:'Ваши договоры.',how:'Сумма процентов за год.'},
- {k:'r51',n:'51',g:2,ru:'Фрадраг на поездки на работу',da:'Befordring (kørselsfradrag)',calc:true,
+ {fn:'Befordring (kørselsfradrag)',felt:'417',k:'r51',n:'51',g:2,ru:'Фрадраг на поездки на работу',da:'Befordring (kørselsfradrag)',calc:true,
   what:'Вычет за дорогу дом — работа — дом, если больше 24 км в день (на любом транспорте).',
   why:'Частая причина минуса: заявили за 220 дней, а ездили меньше (отпуск, больничный, удалёнка). Если не указать в forskud, SKAT всё равно учтёт в årsopgørelse — получится плюс весной.',
   src:'Ваши рабочие дни и расстояние по кратчайшему пути (krak.dk / Google Maps).',
   how:'(км туда-обратно в день − 24) × ставка за км × реальные рабочие дни. Ставки: 2026 — 3,17 kr (25–120 км), 1,59 kr (свыше 120); 2027 — 2,44 и 1,22 kr.'},
- {k:'r50',n:'50',g:2,lock:true,ru:'Взнос в профсоюз',da:'Kontingent til fagforening',what:'Членский взнос в fagforening (макс. около 7 000 kr в год).',why:'SKAT получает сумму от профсоюза и заполняет сам.',src:'Профсоюз сообщает в SKAT.',how:'Проверьте только, что сумма есть.'},
- {k:'r52',n:'52',g:2,lock:true,ru:'Взнос в A-kasse',da:'Bidrag til arbejdsløshedskasse',what:'Взнос в кассу по безработице.',why:'SKAT заполняет сам.',src:'A-kasse сообщает в SKAT.',how:'Проверьте только, что сумма есть.'},
- {k:'r55',n:'55',g:2,lock:true,ru:'Пожертвования',da:'Gaver til velgørende foreninger',what:'Пожертвования одобренным организациям.',why:'SKAT заполняет сам по данным организаций.',src:'Организация сообщает в SKAT.',how:'—'},
- {k:'r58',n:'58',g:2,ru:'Алименты',da:'Underholdsbidrag',what:'Алименты бывшему супругу и детские алименты по решению.',why:'Уменьшают налог.',src:'Решение Familieretshuset.',how:'Сумма за год.'},
+ {fn:'Fagligt kontingent (højst 7.000 kr.)',felt:'458',k:'r50',n:'50',g:2,lock:true,ru:'Взнос в профсоюз',da:'Kontingent til fagforening',what:'Членский взнос в fagforening (макс. около 7 000 kr в год).',why:'SKAT получает сумму от профсоюза и заполняет сам.',src:'Профсоюз сообщает в SKAT.',how:'Проверьте только, что сумма есть.'},
+ {fn:'Bidrag til A-kasse',felt:'439',k:'r52',n:'52',g:2,lock:true,ru:'Взнос в A-kasse',da:'Bidrag til arbejdsløshedskasse',what:'Взнос в кассу по безработице.',why:'SKAT заполняет сам.',src:'A-kasse сообщает в SKAT.',how:'Проверьте только, что сумма есть.'},
+ {fn:'Gaver til godkendte foreninger mv.',felt:'412',k:'r55',n:'55',g:2,lock:true,ru:'Пожертвования',da:'Gaver til velgørende foreninger',what:'Пожертвования одобренным организациям.',why:'SKAT заполняет сам по данным организаций.',src:'Организация сообщает в SKAT.',how:'—'},
+ {fn:'Underholdsbidrag',felt:'411',k:'r58',n:'56',g:2,ru:'Алименты',da:'Underholdsbidrag til tidligere ægtefælle og børnebidrag',what:'Алименты бывшему супругу и детские алименты по решению.',why:'Уменьшают налог.',src:'Решение Familieretshuset.',how:'Сумма за год.'},
  {k:'pen',n:'авто',g:2,auto:true,ru:'Пенсионные взносы за год (для ekstra pensionsfradrag)',da:'Ekstra pensionsfradrag (beregnes automatisk)',
   what:'Ваши + работодателя взносы в пенсию (ratepension, livrente). SKAT сам даёт доп. вычет 12 % от них (32 %, если до folkepension 15 лет или меньше), с взносов до 87 800 kr в 2026.',
   why:'В forskud этой строки нет — SKAT добавляет вычет только в конце года. Это ваш «скрытый» плюс около 1 800 kr.',
@@ -502,7 +502,7 @@ function rowHTML(r,a){
  const showRec=a.rec!=null&&['red','yel'].includes(a.st)&&Math.round(a.rec)!==Math.round(+val||0);
  let calcBox='';
  if(r.calc)calcBox='<div class="calc"><b style="font-size:14px">Калькулятор поездок '+y+'</b><div class="grid" style="margin-top:6px"><div><label for="km">Км туда и обратно в день</label><input id="km" data-k="f.km" type="number" inputmode="numeric" value="'+esc(f.km||'')+'"></div><div><label for="days">Рабочих дней в году (реально)</label><input id="days" data-k="f.days" type="number" inputmode="numeric" value="'+esc(f.days||'')+'"><span class="hint">Обычно 200–215 после отпуска</span></div></div><p class="hint" id="befRes"></p></div>';
- return'<div class="rb '+cls+'" id="rb-'+r.k+'"><div class="rh"><span class="num'+(isNum?'':' auto')+'">'+(isNum?'#':'')+r.n+'</span><div><div class="rt">'+r.ru+'</div><span class="da">'+r.da+'</span></div></div>'+
+ return'<div class="rb '+cls+'" id="rb-'+r.k+'"><div class="rh"><span class="num'+(isNum?'':' auto')+'">'+(isNum?'#':'')+r.n+'</span><div><div class="rt">'+r.ru+'</div><span class="da">'+r.da+'</span>'+(r.fn?'<span class="hint">Налоговая карта (forskud, TastSelv): <b>felt '+r.felt+'</b> «'+r.fn+'»'+(isNum?' · годовой отчёт (årsopgørelse): <b>rubrik '+r.n+'</b>':'')+'</span>':'')+'</div></div>'+
  '<div class="rv"><div><label for="v-'+r.k+'">'+(r.k==='pen'?'Взносы за год, kr':r.k==='trk'?'Сейчас на карте, %':'Сейчас в forskud, kr')+'</label><input id="v-'+r.k+'" data-k="f.'+r.k+'" type="number" inputmode="decimal" value="'+esc(val||'')+'"'+(r.lock?' placeholder="заполняет SKAT"':'')+'></div>'+
  '<div class="recv" id="rc-'+r.k+'">'+(showRec?'Рекомендуем<b>'+(r.k==='trk'?a.rec+' %':kr(a.rec))+'</b>'+(r.n!=='карта'?'<button data-take="'+r.k+'" style="min-height:36px;padding:4px 10px;margin-top:4px">Взять</button>':''):'')+'</div></div>'+
  '<p class="msg" id="ms-'+r.k+'"><b>'+({red:'Критично. ',yel:'Проверить. ',ok:'',gry:''}[a.st]||'')+'</b>'+esc(a.m)+'</p>'+calcBox+
@@ -539,14 +539,14 @@ function renderSum(){
  const run=d=>{const k=late?cardUsed(y,f,c):card(y,{...forskudX(nf_),am:(+nf_.am||0)+d},c);return{k,r:sc.map(s=>withheld(baseAm*(1+s),k.trk,k.frad,f.nonAm)-calc(y,actualX(y,nf_,baseAm*(1+s),r347A),c).total)}};
  let d=0,o=run(0);while(!late&&Math.min(...o.r)<S.target&&d<300000){d+=1000;o=run(d)}
  nf_.am=(+nf_.am||0)+d;
- const ch=[['am','11'],['r347','347'],['r42','42'],['r51','51']].filter(([k])=>Math.round(+nf_[k]||0)!==Math.round(+f[k]||0)).map(([k,n])=>{const r=RUB.find(x=>x.k===k);return'<tr><td><b>#'+n+'</b> '+r.ru+'<span class="da">'+r.da+'</span></td><td>'+kr(f[k])+'</td><td><b>'+kr(nf_[k])+'</b></td></tr>'});
+ const ch=[['am','11'],['r347','347'],['r42','42'],['r51','51']].filter(([k])=>Math.round(+nf_[k]||0)!==Math.round(+f[k]||0)).map(([k,n])=>{const r=RUB.find(x=>x.k===k);return'<tr><td><b>felt '+r.felt+'</b> '+r.ru+'<span class="da">'+(r.fn||r.da)+' · rubrik '+n+' в årsopgørelse</span></td><td>'+kr(f[k])+'</td><td><b>'+kr(nf_[k])+'</b></td></tr>'});
  const mn=Math.min(...o.r),mx=Math.max(1,...o.r.map(Math.abs));
  let h='<h3>Итог по налоговой карте '+y+'</h3>';
  if(!+c.kom)todo.unshift('<li><span class="red">Критично</span> — укажите ставку коммуны в «Настройках» (или загрузите PDF forskud — она подставится сама)</li>');
  h+=todo.length?'<ul class="todo">'+todo.join('')+'</ul>':'<p class="pos" style="font-weight:600">Все строки в порядке.</p>';
  if(late)h+='<p style="font-size:15px">Год заканчивается — менять forskud '+y+' уже поздно. Смотрите прогноз вверху и раздел «Зарплатные листы»: если минус — внесите frivillig indbetaling до 31 декабря (без процентов).</p>';
  else{
-  h+=ch.length?'<h3>Впишите на skat.dk</h3><div class="scroll"><table class="stack"><thead><tr><th>Рубрика</th><th>Сейчас</th><th>Поставить</th></tr></thead><tbody>'+ch.join('')+'</tbody></table></div>'+(d?'<p class="hint">В #11 добавлен запас '+kr(d)+', чтобы плюс был даже при зарплате на 10 % ниже.</p>':''):'<p>Менять ничего не нужно.</p>';
+  h+=ch.length?'<h3>Впишите на skat.dk</h3><div class="scroll"><table class="stack"><thead><tr><th>Строка в forskud (TastSelv)</th><th>Сейчас</th><th>Поставить</th></tr></thead><tbody>'+ch.join('')+'</tbody></table></div>'+(d?'<p class="hint">В #11 добавлен запас '+kr(d)+', чтобы плюс был даже при зарплате на 10 % ниже.</p>':''):'<p>Менять ничего не нужно.</p>';
   h+='<p style="font-size:15px">После сохранения на skat.dk карта будет примерно: <b>'+o.k.trk+' %</b>, фрадраг <b>'+kr(o.k.frad)+'</b> в месяц. Проверка: загрузите новый PDF forskud — строка «Фрадраг в месяц» должна стать зелёной, и прогноз вверху пересчитается по новой карте.</p>';
  }
  h+='<h3>Итог года при разной зарплате</h3><div class="wf">'+sc.map((s,i)=>{const v=o.r[i];return'<div><span>зарплата '+(s>0?'+':s<0?'−':'±')+Math.abs(Math.round(s*100))+' %</span><i style="width:'+(Math.abs(v)/mx*100)+'%;background:'+(v<0?'var(--r)':v<S.target?'var(--y)':'var(--g)')+'"></i><span class="'+(v<0?'neg':'pos')+'">'+sg(v)+'</span></div>'}).join('')+'</div>';
@@ -604,10 +604,10 @@ function renderChange(F){
   let lo=0,hi=5e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(T(m)<goal)lo=m;else hi=m}
   const am=Math.max(Math.ceil(hi/1000)*1000,F.res>S.target?Math.ceil(F.am/1000)*1000:0);
   const rows=[];
-  if(Math.abs(am-f.am)>=1000)rows.push(['11','Зарплата за год','Lønindkomst, fri telefon og fri bil mv.',f.am,am]);
-  if(Math.abs(r347-(+f.r347||0))>=1000)rows.push(['347','Aldersopsparing/gruppeliv','Arbg. alderspens., gruppeliv fratrukket i løn',+f.r347||0,r347]);
+  if(Math.abs(am-f.am)>=1000)rows.push(['201','Зарплата за год','Lønindkomst, fri telefon og fri bil mv. · rubrik 11 в årsopgørelse',f.am,am]);
+  if(Math.abs(r347-(+f.r347||0))>=1000)rows.push(['347','Aldersopsparing/gruppeliv','Arbg. alderspens., gruppeliv fratrukket i løn · rubrik 347 в årsopgørelse',+f.r347||0,r347]);
   h+='<div class="rb '+(F.res<0?'red':'yel')+'"><b>'+(F.res<0?'Прогноз минус '+kr(-F.res)+' — исправьте forskud сейчас':F.res<S.target?'Плюс всего '+kr(F.res)+' — меньше желаемого запаса':'Переплата '+kr(F.res)+' — больше нужного')+'</b>';
-  h+=rows.length?'<div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Рубрика на skat.dk</th><th>Сейчас</th><th>Поставить</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>#'+r[0]+'</b> '+r[1]+'<span class="da">'+r[2]+'</span></td><td>'+kr(r[3])+'</td><td><b>'+kr(r[4])+'</b></td></tr>').join('')+'</tbody></table></div><p class="msg">После сохранения SKAT пересчитает карту на оставшиеся ≈ '+F.rem+' мес. Проверка: загрузите новый PDF forskud в разделе 1.</p>':'<p class="msg">Доход в forskud уже правильный. Переплата идёт из вычетов, которые SKAT добавит весной (ekstra pensionsfradrag, befordring). Чтобы получать их каждый месяц, впишите befordring в #51.</p>';
+  h+=rows.length?'<div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Рубрика на skat.dk</th><th>Сейчас</th><th>Поставить</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><b>felt '+r[0]+'</b> '+r[1]+'<span class="da">'+r[2]+'</span></td><td>'+kr(r[3])+'</td><td><b>'+kr(r[4])+'</b></td></tr>').join('')+'</tbody></table></div><p class="msg">После сохранения SKAT пересчитает карту на оставшиеся ≈ '+F.rem+' мес. Проверка: загрузите новый PDF forskud в разделе 1.</p>':'<p class="msg">Доход в forskud уже правильный. Переплата идёт из вычетов, которые SKAT добавит весной (ekstra pensionsfradrag, befordring). Чтобы получать их каждый месяц, впишите befordring в #51.</p>';
   h+='</div>';
  }
  box.innerHTML=h;
