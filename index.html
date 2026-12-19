@@ -5,18 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skat-контроль</title>
 <meta name="claude:search" content="Помощник для заполнения датской налоговой карты (forskudsopgørelse) на skat.dk: каждая рубрика с номером, названием по-русски и по-датски, объяснением и рекомендуемым значением, цветом показано, где критично. Прогноз переплаты или restskat по зарплатным листам, импорт PDF из skat.dk, разбор прошлых årsopgørelser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#5b6168,#9fb3a7);--line:light-dark(#e3e7e5,#1f3328);--mist:light-dark(#eafaf2,#0d2218);--card:light-dark(#f7f9f8,#0c1c14);--g:#00a862;--gd:light-dark(#007a47,#3ddc97);--r:light-dark(#c4222d,#ff6b6b);--rb:light-dark(#fdecec,#2a1214);--y:light-dark(#b07d00,#f2c14e);--yb:light-dark(#fff6dc,#2a2410);--gb:light-dark(#eafaf2,#0d2218)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h1,h2,h3,.big{font-family:Inter,sans-serif;line-height:1.1;margin:0}
 h2{font-size:clamp(26px,4vw,36px)}h3{font-size:19px;margin:22px 0 8px}
 .da{display:block;font-style:italic;color:var(--mut);font-size:13px;font-weight:400;font-family:Inter,sans-serif}
 .w{max-width:1100px;margin:0 auto;padding:0 16px}
@@ -137,18 +146,23 @@ details.ex dl{margin:8px 0 0}details.ex dt{font-weight:600;margin-top:6px}detail
 .res .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .res .fig{border-top:2px solid rgba(255,255,255,.45);padding-top:6px}.res .fig b{display:block;font:700 20px/1.1 "Space Grotesk",sans-serif}.res .fig span{font-size:13px;opacity:.92}
 .fsum td:first-child{width:60%}
-.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin:14px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.tile b{display:block;font:700 22px "Space Grotesk",Inter,sans-serif}.tile span{font-size:13px;color:var(--mut)}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin:14px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}.tile b{display:block;font:700 22px Inter,sans-serif}.tile span{font-size:13px;color:var(--mut)}
 svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:var(--mut);font:12px Inter,sans-serif}svg.ch .gl{stroke:var(--line);stroke-width:1}svg.ch .rf{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}svg.ch rect:hover{opacity:.75}
 #toast{max-height:45vh;overflow:auto;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;max-width:min(560px,94vw);background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 44px 14px 16px;font-size:15px;box-shadow:0 8px 30px #0005;display:none}#toast.on{display:block}#toast button{position:absolute;right:6px;top:6px;min-height:32px;padding:2px 10px;background:transparent;color:inherit;border:0;font-size:18px}
 .drop-all{outline:4px dashed var(--g);outline-offset:-8px}
 .badge{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;margin:0 0 4px;vertical-align:middle}.b-law{background:var(--rb);color:var(--r)}.b-calc{background:var(--yb);color:var(--y)}.b-opt{background:var(--card);color:var(--mut);border:1px solid var(--line)}
 .fbox{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}.fbox.miss{border:2px solid var(--r)}.fbox details{margin-top:6px}.fbox summary{cursor:pointer;color:var(--gd);font-weight:600;font-size:14px}.fbox ol{margin:6px 0 0;padding-left:20px;font-size:14px}.fbox .lnk{display:inline-block;margin-top:8px;background:var(--g);color:#fff;border-radius:8px;padding:7px 12px;font-weight:600;text-decoration:none;font-size:14px}
+.mbar{cursor:pointer}.mbar:focus{outline:none}.mbar:focus rect.hit,.mbar.sel rect.hit{stroke:var(--ink);stroke-width:2}
+.mdet{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px;background:var(--card);font-size:15px}.mdet table td{padding:4px 8px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:4px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#1f6feb;color:#fff;font:700 13px/1 Georgia,serif;font-style:italic;cursor:pointer;margin-left:6px;vertical-align:middle;flex:none;user-select:none}.ib:hover,.ib:focus{background:#0b4fc0;outline:2px solid #9cc2ff}
+#ipop{position:fixed;z-index:60;max-width:min(440px,94vw);max-height:70vh;overflow:auto;background:var(--bg);color:var(--ink);border:2px solid #1f6feb;border-radius:12px;padding:14px 16px 12px;box-shadow:0 10px 34px #0004;display:none;font-size:15px;line-height:1.5}#ipop.on{display:block}#ipop h4{margin:0 26px 6px 0;font:700 17px Inter,sans-serif}#ipop ol{margin:6px 0;padding-left:20px}#ipop .x{position:absolute;right:6px;top:4px;min-height:30px;padding:0 10px;border:0;background:transparent;font-size:20px}#ipop img{max-width:100%;border:1px solid var(--line);border-radius:8px;margin:6px 0}#ipop .lnk{display:inline-block;margin-top:6px;background:#1f6feb;color:#fff;border-radius:8px;padding:7px 12px;font-weight:600;text-decoration:none;font-size:14px}
 .more{margin-top:30px}.more details{border-top:1px solid var(--line);padding:12px 0}.more summary{cursor:pointer;font-weight:600;font-size:17px}
 .rb.hid{display:none}
 </style>
 <header>
- <div class="w top"><h1>Skat-контроль</h1><div class="row"><span class="mini" id="mini">—</span><label class="upl-h" style="min-height:38px;padding:6px 12px;font-size:14px;border:1px solid var(--g);color:var(--gd);border-radius:8px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;margin:0">＋ Любой PDF<input type="file" id="pdfAny" accept="application/pdf,.pdf" multiple style="display:none"></label><button id="wipeTop" style="min-height:38px;padding:6px 12px;font-size:14px;border-color:var(--r);color:var(--r)">⟲ Начать заново</button></div></div>
- <div class="priv"><div class="w"><b>Конфиденциально:</b> всё считается только в вашем браузере. Файлы и цифры никуда не отправляются и хранятся только на этом устройстве.</div></div>
+ <div class="w top"><h1>Skat-контроль</h1><div class="row"><span class="mini" id="mini">—</span><label class="upl-h" title="Зарплатные листы, налоговая карта, årsopgørelse, eIndkomst — программа сама поймёт, что это" style="min-height:38px;padding:6px 12px;font-size:14px;border:1px solid var(--g);color:var(--gd);border-radius:8px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;margin:0">📄 Загрузить документы<input type="file" id="pdfAny" accept="application/pdf,.pdf" multiple style="display:none"></label><button id="wipeTop" style="min-height:38px;padding:6px 12px;font-size:14px;border-color:var(--r);color:var(--r)">⟲ Начать заново</button></div></div>
+ <div class="priv"><div class="w"><b>🔒 Ваши данные не покидают это устройство.</b> Файлы читаются прямо в браузере, на сервер ничего не отправляется — сервера у программы нет. <a href="#safe" id="safeLink" style="color:var(--gd);font-weight:600">Как это проверить самому →</a></div></div>
  <nav class="steps" id="steps" aria-label="Шаги"></nav>
 </header>
 
@@ -163,7 +177,7 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <div class="row" style="margin:14px 0"><button class="p" data-go="7" style="background:var(--gd);border-color:var(--gd)">🆕 Первая налоговая карта в Дании · после SU или пособия →</button></div>
  <label for="year" class="hint">Или выберите год из списка</label>
  <select id="year" style="max-width:220px"></select>
- <div class="rb ok" style="margin-top:22px"><b>Быстрая загрузка — без сохранения файлов</b><p class="msg"><b>Android:</b> откройте зарплатный лист в приложении mit.dk / e-Boks → «Поделиться» → <b>Skat-контроль</b>. Лист сам разберётся и сохранится в нужный месяц.<br><b>Windows:</b> перетащите любые PDF прямо в окно программы или нажмите «＋ Любой PDF» вверху. Программа сама поймёт, что это: зарплатный лист, налоговая карта, årsopgørelse или eIndkomst.<br><span class="hint">«Поделиться» работает, когда программа установлена с сайта как приложение («Добавить на главный экран»).</span></p></div>
+ <div class="rb ok" style="margin-top:22px"><b>Быстрая загрузка — без сохранения файлов</b><p class="msg"><b>Android:</b> откройте зарплатный лист в приложении mit.dk / e-Boks → «Поделиться» → <b>Skat-контроль</b>. Лист сам разберётся и сохранится в нужный месяц.<br><b>Windows:</b> перетащите любые PDF прямо в окно программы или нажмите «📄 Загрузить документы» вверху. Программа сама поймёт, что это: зарплатный лист, налоговая карта, årsopgørelse или eIndkomst.<br><span class="hint">«Поделиться» работает, когда программа установлена с сайта как приложение («Добавить на главный экран»).</span></p></div>
  <div class="rb gry" style="margin-top:22px"><b>Начать заново</b><p class="msg">Удаляет все загруженные отчёты, налоговые карты, зарплатные листы и настройки на этом устройстве. После этого загрузите все файлы заново.</p><div class="row" style="margin-top:8px"><button id="wipe" style="border-color:var(--r);color:var(--r)">Стереть все данные и начать заново</button></div><p class="hint" id="wipeMsg"></p></div>
  <div class="nav"><span></span><button class="p" data-go="1">Начать →</button></div>
 </section>
@@ -173,7 +187,7 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <div class="kicker">Шаг 1 из 5 · можно пропустить</div>
  <h2>Загрузите годовые отчёты за прошлые годы</h2>
  <p class="lead">Årsopgørelse — годовой налоговый отчёт. По ним программа узнает, какие у вас обычно вычеты и откуда была переплата или минус. Чем больше лет, тем точнее советы.</p>
- <div class="howto"><b>Как скачать с skat.dk:</b><ol><li>Откройте skat.dk → «Log på TastSelv» → войдите через MitID.</li><li>Выберите «Årsopgørelse» и нужный год.</li><li>Нажмите «Udskriv» (печать) → «Сохранить как PDF».</li><li>Повторите для каждого года.</li></ol></div>
+ <div class="howto"><b>Как скачать с skat.dk:</b><ol><li>Откройте TastSelv и войдите через MitID.</li><li>Выберите «Se årsopgørelsen» и нужный год.</li><li>Откройте PDF-версию årsopgørelse и сохраните файл.</li><li>Повторите для других лет. Подробнее — значок <span class="ib" style="cursor:default">i</span> у поля загрузки.</li></ol></div>
  <label class="upl" id="drop1">Нажмите, чтобы выбрать PDF (можно несколько сразу)<input type="file" id="pdfSkat" accept="application/pdf" multiple></label>
  <p id="skatStat" class="hint"></p>
  <div id="histL"></div>
@@ -186,7 +200,7 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <div class="kicker">Шаг 2 из 5</div>
  <h2>Загрузите налоговую карту на <span class="yy"></span> год</h2>
  <p class="lead">Forskudsopgørelse — то, что SKAT сейчас ожидает от вашего года. По ней ваш работодатель удерживает налог. Карту на следующий год SKAT заполняет сам по старым данным, и она часто неточная — программа сравнит её с вашим реальным прогнозом.</p>
- <div class="howto"><b>Как скачать с skat.dk:</b><ol><li>TastSelv → «Forskudsopgørelse».</li><li>Выберите <b><span class="yy"></span></b> год.</li><li>«Udskriv» → «Сохранить как PDF».</li></ol></div>
+ <div class="howto"><b>Как скачать с skat.dk:</b><ol><li>TastSelv → «Forskudsopgørelse».</li><li>Выберите <b><span class="yy"></span></b> год.</li><li>Сохраните страницу в PDF: печать → «Сохранить как PDF». Подробнее — значок <span class="ib" style="cursor:default">i</span> у поля загрузки.</li></ol></div>
  <label class="upl" id="drop1b">Нажмите, чтобы выбрать PDF налоговой карты<input type="file" id="pdfSkat2" accept="application/pdf"></label>
  <p id="skatStat2" class="hint"></p>
  <div id="fsum"></div>
@@ -237,6 +251,7 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <h2 id="hK">Прогноз</h2>
  <div class="res" id="hero"><div class="big" id="hBig">—</div><div id="hSub" style="font-size:17px"></div>
   <div class="figs"><div class="fig"><b id="fTax">—</b><span>налог за год</span></div><div class="fig"><b id="fPaid">—</b><span>будет удержано</span></div><div class="fig"><b id="fInc">—</b><span>зарплата за год</span></div><div class="fig"><b id="fCard">—</b><span>карта: процент / фрадраг в мес.</span></div></div></div>
+ <div id="mchart"></div>
  <div id="chg"></div>
  <div class="sum" id="sum"></div>
  <div id="trend"></div>
@@ -249,7 +264,7 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <p class="lead">Как идут заработок и налог по каждой выплате, и сверка с тем, что фирма сообщила в SKAT (eIndkomst).</p>
  <div id="ana"></div>
  <h3>Сверка с SKAT: зарплатные листы ↔ eIndkomst</h3>
- <p class="hint">eIndkomst — это то, что фирма каждый месяц сообщает в SKAT. Именно из этих цифр SKAT потом делает årsopgørelse. Как получить: skat.dk → TastSelv (MitID) → «Indkomst og fradrag» → «Se dine indkomstoplysninger (eIndkomst)» → выберите год → печать → «Сохранить как PDF». Загрузите этот PDF здесь или кнопкой «＋ Любой PDF». Если PDF не прочитался — впишите цифры в таблицу вручную.</p>
+ <p class="hint">eIndkomst — это то, что фирма каждый месяц сообщает в SKAT. Именно из этих цифр SKAT потом делает årsopgørelse. Как получить: skat.dk → TastSelv (MitID) → «Indkomst og fradrag» → «Se dine indkomstoplysninger (eIndkomst)» → выберите год → печать → «Сохранить как PDF». Загрузите этот PDF здесь или кнопкой «📄 Загрузить документы». Если PDF не прочитался — впишите цифры в таблицу вручную.</p>
  <label class="upl" id="drop3">Нажмите, чтобы выбрать PDF eIndkomst<input type="file" id="pdfEind" accept="application/pdf" multiple></label>
  <p class="hint" id="eindStat" aria-live="polite"></p>
  <div id="eind"></div>
@@ -264,9 +279,33 @@ svg.ch{width:100%;height:auto;display:block;margin:6px 0 4px}svg.ch text{fill:va
  <div class="nav"><button data-go="0">← В начало</button><button class="p" id="firstUse">Перенести цифры в программу и показать результат →</button></div>
 </section>
 
+<div id="ipop" role="dialog" aria-modal="false"><button class="x" id="ipopX" aria-label="Закрыть">×</button><div id="ipopB"></div></div>
 <div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastX" aria-label="Закрыть">×</button></div>
 
 <div class="more">
+ <details id="safe"><summary>🔒 Безопасность и конфиденциальность — как проверить самому</summary>
+  <div style="margin-top:10px;max-width:75ch">
+   <h3 style="margin-top:6px">Что происходит с вашими файлами</h3>
+   <ul><li>PDF читается <b>прямо в вашем браузере</b> на этом телефоне или компьютере. Файл никуда не загружается.</li>
+   <li>У программы <b>нет сервера и нет базы данных</b>. Это одна страница, которая работает у вас.</li>
+   <li>Сохраняются <b>только цифры</b>: суммы, даты, проценты. Имя, адрес и CPR программа не сохраняет; в окне «Текст из PDF» CPR закрыт звёздочками.</li>
+   <li>Цифры хранятся только в памяти этого браузера. Кнопка «⟲ Начать заново» стирает всё.</li>
+   <li>В версии на сайте браузеру <b>технически запрещено</b> отправлять данные на другие адреса (правило Content-Security-Policy в коде страницы). Даже при ошибке в программе браузер это заблокирует.</li></ul>
+   <h3>Проверьте сами за 1 минуту — режим полёта</h3>
+   <ol><li>Откройте программу один раз с интернетом и установите её («Добавить на главный экран»).</li>
+   <li>Включите <b>режим полёта</b> — интернет выключен.</li>
+   <li>Откройте программу и загрузите свой PDF.</li>
+   <li>Программа работает и считает — значит, ей не нужен интернет, и ваши данные никуда не уходят.</li></ol>
+   <h3>Что программа никогда не попросит</h3>
+   <ul><li>Ваш MitID, пароль или код из приложения MitID.</li><li>Номер банковской карты или счёта.</li><li>Если кто-то от имени этой программы просит это — это обман.</li></ul>
+   <h3>Кто сделал и где код</h3>
+   <ul><li>Это <b>не сайт Skattestyrelsen</b> и не официальная программа SKAT. Это бесплатный частный помощник. Окончательную сумму налога всегда считает SKAT.</li>
+   <li>Весь код открыт: <a href="https://github.com/gulmanovskij-tech/skat-kontrol" target="_blank" rel="noopener">github.com/gulmanovskij-tech/skat-kontrol</a>. Любой программист может проверить, что программа ничего не отправляет.</li></ul>
+   <h3>Совет</h3>
+   <ul><li>На чужом или общем компьютере после работы нажмите «⟲ Начать заново».</li></ul>
+  </div>
+ </details>
+
  <details id="help"><summary>Почему бывает минус и плюс</summary>
   <div class="helpg" style="margin-top:10px">
    <div><h3 class="neg">Минус: заявили больше вычетов, чем получилось</h3><p>Фрадраг на поездки за все дни, а ездили меньше; проценты по кредиту меньше. Каждые 1 000 kr лишнего фрадрага — около 250–270 kr минуса.</p></div>
@@ -723,6 +762,91 @@ function renderTrend(){
  const mx=Math.max(1,...pts.map(p=>Math.abs(p[1])));
  box.innerHTML='<h3>Как менялся прогноз (на конец каждого месяца)</h3><div class="wf">'+pts.map(([m,v])=>'<div><span>'+esc(m)+'</span><i style="width:'+(Math.abs(v)/mx*100)+'%;background:'+(v<0?'var(--r)':v<S.target?'var(--y)':'var(--g)')+'"></i><span class="'+(v<0?'neg':'pos')+'">'+sg(v)+'</span></div>').join('')+'</div>';
 }
+/* ================= ПОДСКАЗКИ (i) ================= */
+const TSL=['https://tastselv.skat.dk/','Открыть TastSelv (вход через MitID)'];
+const PRINT='Сохранить страницу в PDF: на компьютере нажмите Ctrl+P → принтер «Сохранить как PDF» → «Сохранить». На Android в Chrome: меню ⋮ → «Поделиться» → «Печать» → «Сохранить как PDF».';
+const INFO={
+ docs:{t:'Загрузить документы',why:'Одна кнопка для всех PDF: зарплатные листы, налоговая карта (forskudsopgørelse), годовой отчёт (årsopgørelse), eIndkomst. Программа сама узнаёт документ и кладёт его в нужный шаг.',how:['Нажмите кнопку и выберите один или несколько PDF.','На компьютере можно просто перетащить файлы в окно программы.','Внизу появится сообщение: что сохранено и куда.']},
+ wipe:{t:'Начать заново',why:'Стирает на этом устройстве все загруженные документы, листы и исправления. На skat.dk ничего не меняется.',how:['Нажмите один раз — кнопка спросит подтверждение.','Нажмите второй раз — всё стёрто.']},
+ year:{t:'Выбор года',why:'Текущий год — проверить, будет ли плюс к концу года. Следующий год — правильно заполнить налоговую карту заранее. SKAT открывает forskudsopgørelse на следующий год в ноябре.',how:['Нажмите на год.','Все шаги дальше будут для этого года.']},
+ quick:{t:'Быстрая загрузка',why:'Чтобы не сохранять и не искать файлы.',how:['Android: установите программу с сайта («Добавить на главный экран»).','Откройте зарплатный лист в mit.dk или e-Boks → «Поделиться» → Skat-контроль.','Windows: перетащите PDF в окно программы.']},
+ aars:{t:'Годовой отчёт (årsopgørelse) — PDF',why:'Показывает, сколько вы реально заработали, какие были вычеты и сколько налога заплачено за прошлые годы. По нему программа сверяет свой расчёт с SKAT и учит ваши обычные вычеты.',how:['Нажмите кнопку ниже и войдите через MitID.','В TastSelv выберите «Se årsopgørelsen».','Выберите год (например, прошлый).','Откройте PDF-версию årsopgørelse.','Сохраните файл: на компьютере — «Скачать» или Ctrl+S; на телефоне — «Скачать» или «Поделиться».','Вернитесь сюда и нажмите поле загрузки → выберите этот файл. Можно сразу несколько лет.'],link:TSL},
+ hist:{t:'Ввести год вручную',why:'Если PDF нет или он не прочитался. Цифры берутся из årsopgørelse этого года.',how:['Откройте årsopgørelse нужного года в TastSelv («Se årsopgørelsen»).','Перепишите суммы из строк, названия которых указаны под каждым полем.'],link:TSL},
+ forskud:{t:'Налоговая карта (forskudsopgørelse) — PDF',why:'По этой карте работодатель удерживает налог каждый месяц. Программа читает из неё все строки (felt), процент налога и фрадраг в месяц.',how:['Нажмите кнопку ниже и войдите через MitID.','В TastSelv выберите «Forskudsopgørelsen».','Выберите нужный год.',PRINT,'Вернитесь сюда и нажмите поле загрузки → выберите этот файл.'],link:TSL},
+ slips:{t:'Зарплатные листы (lønsedler)',why:'Показывают, сколько вы реально заработали и сколько налога уже удержано. По ним программа считает прогноз до конца года и находит пропущенные недели.',how:['Листы приходят в Digital Post (mit.dk / e-Boks) или в системе вашего работодателя.','Откройте письмо с lønseddel → откройте PDF.','Android: «Поделиться» → Skat-контроль (или «Скачать»).','Windows: сохраните PDF и перетащите в окно программы.','Загрузите все листы с 1 января — можно все сразу.']},
+ paste:{t:'Вставить текст листа',why:'Если лист не PDF, а текст (например, в письме).',how:['Выделите весь текст листа и скопируйте.','Вставьте сюда и нажмите «Разобрать».','Проверьте цифры и нажмите «Сохранить».']},
+ addRow:{t:'Добавить лист вручную',why:'Если листа нет в PDF. Цифры берутся с бумажного листа.',how:['Нажмите кнопку — появится строка.','Впишите дату выплаты, брутто (AM-indkomst), AM-bidrag, A-skat, фрадраг и процент.']},
+ mode:{t:'Как считать остаток года',why:'Программа не знает будущих зарплат. Здесь вы выбираете, на что опираться.',how:['«Как последние 3 месяца» — если зарплата сейчас обычная.','«Как в среднем с начала года» — если зарплата скачет.','«Осторожно» — чтобы прогноз был с запасом.']},
+ extra:{t:'Ожидаются бонусы / feriepenge',why:'Деньги, которые точно придут до конца года и которых ещё нет в листах.',how:['Возьмите сумму из письма работодателя или договора.','Впишите до налога.']},
+ paidX:{t:'Уже доплачено в SKAT сами',why:'Если вы сами платили в SKAT (frivillig indbetaling или B-skat), программа добавит это к уплаченному.',how:['Сумма видна в TastSelv в разделе оплаты налога.','Впишите общую сумму за этот год.'],link:TSL},
+ raise:{t:'Изменение зарплаты',why:'Для прогноза следующего года: на сколько процентов изменится зарплата. Если не знаете — оставьте 0.',how:['Посмотрите письмо о повышении или новый договор.']},
+ off:{t:'Месяцы без зарплаты',why:'Отпуск без оплаты, декрет, учёба — месяцы, когда зарплаты не будет.',how:['Впишите число месяцев. Если таких нет — 0.']},
+ sched:{t:'Расчёт по графику работы',why:'Для года, когда зарплатных листов ещё нет. Из часов и ставки программа считает доход за год для felt 201.',how:['Ставку возьмите из листа: «Normaltimer … sats» или из договора.','Время начала и конца — ваш обычный рабочий день.','Неоплачиваемый обед — сколько часов не оплачивается.','Нажмите «Использовать этот расчёт», чтобы прогноз считался по графику.']},
+ row:{t:'Сумма в налоговой карте',why:'',how:[]},
+ showAll:{t:'Показать все строки',why:'Обычно видны только важные строки. Отметьте, чтобы увидеть все.',how:['Поставьте галочку.']},
+ restore:{t:'Вернуть цифры из PDF',why:'Если вы что-то меняли на этом шаге и запутались: вернёт цифры как в загруженной налоговой карте.',how:['Нажмите кнопку. Нужен загруженный PDF на шаге 2.']},
+ km:{t:'Километры туда и обратно',why:'Вычет на поездки (befordring) положен, только если дорога туда и обратно больше 24 км в день.',how:['Расстояние дом → работа в одну сторону × 2.']},
+ days:{t:'Рабочие дни',why:'Сколько дней в году вы реально ездите на работу.',how:['Только дни поездок: без отпуска, праздников, больничных и работы из дома.']},
+ kom:{t:'Kommuneskat',why:'Процент налога вашей коммуны. У каждой коммуны свой.',how:['TastSelv → «Forskudsopgørelsen» → строка «Kommuneskat … %».','Или загрузите PDF налоговой карты — программа впишет сама.'],link:TSL},
+ kirke:{t:'Kirkeskat',why:'Церковный налог — только если вы член датской церкви (folkekirken).',how:['TastSelv → «Forskudsopgørelsen» → «Kirkeskat … %». Если его нет — 0.'],link:TSL},
+ target:{t:'Минимальный плюс',why:'Сколько переплаты вы хотите получить в конце года. Программа строит советы так, чтобы итог был не меньше этой суммы.',how:['Впишите сумму, например 1 500.']},
+ enlig:{t:'Enlig forsørger',why:'Если вы одни воспитываете ребёнка и получаете ekstra børnetilskud, положен дополнительный beskæftigelsesfradrag.',how:['Отметьте, только если получаете ekstra børnetilskud.']},
+ ep32:{t:'До folkepension 15 лет или меньше',why:'Ekstra pensionsfradrag тогда выше.',how:['Отметьте, если до вашего возраста folkepension осталось 15 лет или меньше.']},
+ eind:{t:'eIndkomst — PDF',why:'eIndkomst — то, что работодатель каждый месяц сообщает в SKAT. Из этих цифр SKAT делает årsopgørelse. Программа сравнит их с вашими листами.',how:['Нажмите кнопку ниже и войдите через MitID.','В TastSelv выберите «Indkomstoplysninger fra eIndkomst».','Выберите год.',PRINT,'Вернитесь сюда и загрузите файл.'],link:TSL},
+ eindT:{t:'Цифры SKAT вручную',why:'Если PDF eIndkomst не прочитался.',how:['TastSelv → «Indkomstoplysninger fra eIndkomst» → год.','Для каждого месяца перепишите: A-indkomst (AM-indkomst), A-skat, AM-bidrag.'],link:TSL},
+ safe:{t:'Безопасность',why:'Файлы и цифры остаются на этом устройстве. У программы нет сервера.',how:['Откройте этот раздел и проверьте режимом полёта.']},
+ first:{t:'Первая налоговая карта',why:'Для тех, кто впервые работает в Дании, получает первую работу или переходит с SU, dagpenge или kontanthjælp на работу.',how:['Выберите свою ситуацию.','Заполните поля с красной меткой.','Перенесите цифры на skat.dk по таблице.']},
+ mchart:{t:'Налог по месяцам',why:'Показывает, в каком месяце накопился плюс (зелёный) или долг (красный).',how:['Нажмите на месяц — откроются цифры и объяснение.']},
+ sum:{t:'Что вписать на skat.dk',why:'Готовая таблица: какие строки (felt) изменить, на какие суммы и почему.',how:['Откройте TastSelv → «Forskudsopgørelsen» → «Ret».','Найдите строку по номеру felt и впишите сумму.','Нажмите «Beregn», затем «Godkend» — новая карта сама уйдёт работодателю.'],link:TSL}
+};
+let ipKey=null;
+function infoHTML(key){
+ let I=INFO[key];
+ if(key.startsWith('row:')){const r=RUB.find(x=>x.k===key.slice(4));if(r){const g3=r.g===3;I={t:r.ru,why:(g3?'Это значение SKAT ставит в карту сам — менять его вручную нельзя. ':'')+(r.what||''),how:g3?['TastSelv → «Forskudsopgørelsen» → вверху: trækprocent и фрадраг.','Загрузите PDF налоговой карты на шаге 2 — программа возьмёт цифру сама.']:['TastSelv → «Forskudsopgørelsen» → найдите строку <b>felt '+r.felt+'</b>'+(r.fn?' «'+esc(r.fn)+'»':'')+'.','Программа заполняет эту сумму из PDF налоговой карты (шаг 2). Меняйте здесь, только если на skat.dk другая цифра.','Сумма — за весь год.'],link:TSL}}}
+ if(!I)return'';
+ return'<h4>'+I.t+'</h4>'+(I.why?'<p style="margin:0 0 6px"><b>Для чего:</b> '+I.why+'</p>':'')+(I.how&&I.how.length?'<b>Как получить / что делать:</b><ol>'+I.how.map(x=>'<li>'+x+'</li>').join('')+'</ol>':'')+(I.img||[]).map(u=>'<img src="'+u+'" alt="">').join('')+(I.link?'<a class="lnk" href="'+I.link[0]+'" target="_blank" rel="noopener">'+I.link[1]+' ↗</a>':'');
+}
+let ipVia='';
+function showInfo(el,via){
+ const key=el.dataset.ib,p=$('ipop');if(ipKey===key&&p.classList.contains('on')){if(via==='click'&&ipVia==='click')hideInfo();else ipVia=via;return}ipVia=via;
+ $('ipopB').innerHTML=infoHTML(key);p.classList.add('on');ipKey=key;
+ const r=el.getBoundingClientRect(),W=p.offsetWidth,H=p.offsetHeight;
+ let x=Math.min(window.innerWidth-W-8,Math.max(8,r.left-20)),y=r.bottom+8;if(y+H>window.innerHeight-8)y=Math.max(8,r.top-H-8);
+ p.style.left=x+'px';p.style.top=y+'px';
+}
+function hideInfo(){$('ipop').classList.remove('on');ipKey=null}
+const IB_MAP=[['#safe summary','safe'],['.upl-h','docs'],['#wipeTop','wipe'],['#wipe','wipe'],['#yearBtns','year'],['.rb.ok b','quick'],['#drop1','aars'],['#addHist','hist'],['#drop1b','forskud'],['#drop2','slips'],['#parseT','paste'],['#addRow','addRow'],['label[for="f.mode"]','mode'],['label[for="f.extra"]','extra'],['label[for="f.paidX"]','paidX'],['label[for="q-raise"]','raise'],['label[for="q-off"]','off'],['#s3fut summary','sched'],['label[for="showAll"],#showAll','showAll'],['#restoreF','restore'],['label[for="km"]','km'],['label[for="days"]','days'],['label[for="ck"],label[for="fq-kom"]','kom'],['label[for="cc"]','kirke'],['label[for="tg"]','target'],['label[for="ce"]','enlig'],['label[for="cp"]','ep32'],['#drop3','eind'],['#eind thead th:nth-child(3)','eindT'],['#s7 h2','first'],['#mchart h3','mchart'],['#sum h3','sum']];
+function decorate(){
+ IB_MAP.forEach(([sel,key])=>{if(key==='docs2')return;document.querySelectorAll(sel).forEach(el=>{if(el.tagName==='INPUT')el=el.parentElement;if(!el||el.querySelector(':scope > .ib'))return;if(key==='sum'&&!/Сводная|Что вписать/.test(el.textContent))return;if(key==='quick'&&!/Быстрая/.test(el.textContent))return;const b=document.createElement('span');b.className='ib';b.textContent='i';b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Подсказка: '+(INFO[key]?INFO[key].t:''));b.dataset.ib=key;const inp=el.classList.contains('upl')&&el.querySelector('input');if(inp)el.insertBefore(b,inp);else el.appendChild(b)})});
+ document.querySelectorAll('label[for^="v-"]').forEach(l=>{if(l.querySelector('.ib'))return;const k=l.getAttribute('for').slice(2),b=document.createElement('span');b.className='ib';b.textContent='i';b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Подсказка');b.dataset.ib='row:'+k;l.appendChild(b)});
+ document.querySelectorAll('.rb.gry > b, .rv label').forEach(()=>{});
+}
+/* ================= ДИАГРАММА ПО МЕСЯЦАМ ================= */
+function monthlyData(F){
+ const y=S.year,A=slipMonthAgg(y),act=Object.keys(A).map(Number),lastM=act.length&&y<=curY?Math.max(...act):0;
+ let sAm=0,sPaid=0;act.forEach(m=>{sAm+=A[m].am;sPaid+=A[m].a+A[m].amb});
+ const remM=12-lastM,remAm=Math.max(0,F.am-sAm),remPaid=Math.max(0,F.paid-sPaid),T=F.t.total,tot=sAm+remAm||1;
+ let cum=0;const out=[];
+ for(let m=1;m<=12;m++){const real=m<=lastM&&!!A[m],am=m<=lastM?(A[m]?A[m].am:0):remAm/remM,paid=m<=lastM?(A[m]?A[m].a+A[m].amb:0):remPaid/remM,need=T*am/tot,diff=paid-need;cum+=diff;out.push({m,real,am,paid,need,diff,cum,n:A[m]?A[m].n:0})}
+ return{out,lastM,T};
+}
+function renderMonthly(F){
+ const box=$('mchart');if(!box)return;if(!F||!(F.am>0)){box.innerHTML='';return}
+ const {out,lastM,T}=monthlyData(F),y=S.year,sel=S.mSel&&S.mSel[y]||null;
+ const W=720,H=260,pl=64,pr=10,pt=16,pb=34,vs=out.map(o=>o.cum),mx=Math.max(0,...vs),mn=Math.min(0,...vs),sp=(mx-mn)||1,Y=v=>pt+(mx-v)/sp*(H-pt-pb),bw=(W-pl-pr)/12;
+ let g='';[mx,0,mn].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>{g+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+sg(v).replace(' kr','')+'</text>'});
+ out.forEach((o,i)=>{const w=bw*.64,x=pl+i*bw+(bw-w)/2,y0=Y(Math.max(0,o.cum)),h=Math.max(2,Math.abs(Y(o.cum)-Y(0))),col=o.cum<0?'var(--r)':'var(--g)';
+  g+='<g class="mbar'+(sel===o.m?' sel':'')+'" data-mon="'+o.m+'" tabindex="0" role="button" aria-label="'+MONTHS[i]+': '+(o.cum<0?'долг ':'переплата ')+kr(Math.abs(o.cum))+'"><rect class="hit" x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="transparent"/><rect x="'+x+'" y="'+y0+'" width="'+w+'" height="'+h+'" rx="3" fill="'+col+'"'+(o.real?'':' fill-opacity=".45" stroke="'+col+'" stroke-dasharray="3 2"')+'/><text x="'+(x+w/2)+'" y="'+(H-12)+'" text-anchor="middle">'+MONTHS[i]+'</text><title>'+MONTHS[i]+': '+(o.cum<0?'долг по налогу ':'переплата ')+kr(Math.abs(o.cum))+'</title></g>'});
+ const first=out.find(o=>o.cum<0);
+ let h='<h3>Налог по месяцам: плюс или долг</h3><p class="hint">Каждый столбик — сколько всего накопилось с 1 января к концу месяца. <b>Нажмите на месяц</b> — покажу цифры и объяснение.</p><div class="leg"><span><i style="background:var(--g)"></i>Переплата — государство должно вам</span><span><i style="background:var(--r)"></i>Недоплата — долг по налогу (restskat)</span><span><i style="background:transparent;border:1px dashed var(--mut)"></i>Прогноз (зарплатных листов ещё нет)</span></div>'+
+  '<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Налог по месяцам">'+g+'</svg>';
+ const negM=out.filter(o=>o.cum<0).map(o=>MONTHS[o.m-1]),end=out[11].cum;
+ h+=end<0?'<p class="neg" style="font-size:16px"><b>Долг начинается с месяца «'+MONTHS[first.m-1]+'» и к концу года: '+sg(end)+'.</b> Что изменить — в «Плане действий» ниже.</p>':first?'<p style="font-size:16px"><b class="neg">Временный минус: '+negM.join(', ')+'.</b> <b class="pos">К концу года выходит плюс: '+sg(end)+'.</b> Минус внутри года не опасен — SKAT считает только итог за весь год.</p>':'<p class="pos" style="font-size:16px"><b>Во всех месяцах удержано не меньше, чем нужно.</b> К концу года: '+sg(out[11].cum)+'.</p>';
+ const o=sel?out[sel-1]:null;
+ if(o)h+='<div class="mdet"><b style="font-size:17px">'+MONTHS[o.m-1]+' '+y+'</b> — '+(o.real?'по зарплатным листам ('+o.n+' шт.)':'прогноз: листов за этот месяц ещё нет')+'<table style="margin-top:6px"><tr><td>Заработок (до AM-bidrag)</td><td><b>'+kr(o.am)+'</b></td></tr><tr><td>Удержано: A-skat + AM-bidrag</td><td><b>'+kr(o.paid)+'</b></td></tr><tr><td>Нужно было удержать (доля налога за год)</td><td><b>'+kr(o.need)+'</b></td></tr><tr><td>Разница за месяц</td><td><b class="'+(o.diff<0?'neg':'pos')+'">'+sg(o.diff)+'</b></td></tr><tr><td>Накоплено с 1 января</td><td><b class="'+(o.cum<0?'neg':'pos')+'">'+sg(o.cum)+'</b></td></tr></table><p class="msg" style="margin-top:6px">'+(o.diff<0?'В этом месяце удержали меньше, чем приходится налога на этот заработок, — долг растёт.':'В этом месяце удержали больше, чем приходится налога на этот заработок, — переплата растёт.')+(o.am>F.am/12*1.3?' Заработок выше обычного (отпускные, Søgnehelligdag, akkord) — фрадраг на карте рассчитан на средний месяц.':'')+'</p></div>';
+ h+='<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--gd);font-weight:600">Таблица по всем месяцам и как это посчитано</summary><div class="scroll"><table class="stack"><thead><tr><th>Месяц</th><th>Заработок</th><th>Удержано</th><th>Нужно</th><th>За месяц</th><th>Накоплено</th></tr></thead><tbody>'+out.map(o=>'<tr><td>'+MONTHS[o.m-1]+(o.real?'':' <span class="hint" style="display:inline">прогноз</span>')+'</td><td>'+kr(o.am)+'</td><td>'+kr(o.paid)+'</td><td>'+kr(o.need)+'</td><td class="'+(o.diff<0?'neg':'pos')+'">'+sg(o.diff)+'</td><td class="'+(o.cum<0?'neg':'pos')+'">'+sg(o.cum)+'</td></tr>').join('')+'</tbody></table></div><p class="hint">Как посчитано (расчёт программы): налог за год по прогнозу ('+kr(T)+') делится по месяцам пропорционально заработку месяца — это «нужно». «Удержано» — A-skat и AM-bidrag из ваших зарплатных листов; для месяцев без листов — прогноз по налоговой карте. Месяц выплаты — по дате выплаты в листе. Итог декабря равен прогнозу итога года. Официально SKAT считает итог только за весь год в årsopgørelse; месячная разбивка нужна, чтобы видеть, когда начался минус.</p></details>';
+ box.innerHTML=h;
+}
 /* ================= ПЕРВАЯ НАЛОГОВАЯ КАРТА ================= */
 const FQ_DEF={sit:'new',start:'',monthly:'',useSch:false,pre360:'',pre361:'',pre353:'',dp304:'',kh216:0,su:'',km:0,days:216,u18:false,liveDK:true,arrive:'',forsk:false,mainJob:true};
 const fq=()=>{S.first=S.first||{};const q=S.first[S.year]||(S.first[S.year]={...FQ_DEF});for(const k in FQ_DEF)if(q[k]===undefined)q[k]=FQ_DEF[k];return q};
@@ -773,7 +897,7 @@ function renderFirst(){
   return'<div class="fbox'+(bad?' miss':'')+'">'+BADGE[w.req]+'<label for="fq-'+k+'">'+l+'</label><input id="fq-'+k+'" data-q="'+k+'" type="'+t+'"'+(step?' step="'+step+'"':'')+(t==='number'?' inputmode="decimal"':'')+' value="'+esc(q[k]??'')+'" aria-required="'+(w.req==='law')+'">'+(bad?'<span class="hint neg">Заполните. Если суммы не было — впишите 0.</span>':'')+(hint?'<span class="hint">'+hint+'</span>':'')+'<span class="hint">'+w.why+'</span><details><summary>Где взять эту цифру</summary><ol>'+w.how.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(w.link?'<a class="lnk" href="'+w.link[0]+'" target="_blank" rel="noopener">'+w.link[1]+' ↗</a>':'')+'</details></div>'};
  const chk=(k,l,hint)=>'<div class="chk"><input type="checkbox" id="fq-'+k+'" data-q="'+k+'"'+(q[k]?' checked':'')+'><label for="fq-'+k+'" style="margin:0">'+l+(hint?'<span class="hint">'+hint+'</span>':'')+'</label></div>';
  let h='<div class="rb gry"><b>Как заполнять</b><p class="msg"><span class="badge b-law">Обязательно по правилам SKAT</span> — без этого карта будет неверной. <span class="badge b-calc">Нужно для расчёта</span> — нужно программе. <span class="badge b-opt">По желанию</span> — можно пропустить. Под каждым полем — «Где взять эту цифру» с кнопкой на нужный сайт. Отдельных ссылок на пункты внутри TastSelv нет: SKAT открывает их только после входа через MitID. Поэтому после входа идите по указанному пути.</p></div><h3>1. Ваша ситуация</h3><div class="big-btns">'+SIT.map(([k,t,d])=>'<button data-sit="'+k+'" class="'+(q.sit===k?'on':'')+'">'+t+'<span>'+d+'</span></button>').join('')+'</div>';
- h+='<h3>2. Работа</h3><div class="grid">'+inp('start','Дата начала работы (первый рабочий день)','date','')+inp('monthly','Зарплата в месяц до налога, kr','number',q.useSch?'Считается по графику работы (шаг 3)':'Брутто из договора (до AM-bidrag). Почасовая: часы в месяц × ставка')+chk('useSch','Посчитать по графику работы','Часы и ставку введите на шаге 3 → «Посчитать зарплату по графику»')+inp('km','Километров до работы туда и обратно в день','number','Фрадраг на поездки — если больше 24 км в день')+'<div class="fbox'+(+cfg().kom?'':' miss')+'"><span class="badge b-calc">Нужно для расчёта</span><label for="fq-kom">Kommuneskat вашей коммуны, %</label><input id="fq-kom" data-k="cfg.kom" type="number" step="0.01" value="'+esc(cfg().kom||'')+'">'+(+cfg().kom?'':'<span class="hint neg">Без процента коммуны программа не посчитает налог.</span>')+'<span class="hint">Процент налога вашей коммуны. Каждая коммуна свой.</span><details><summary>Где взять эту цифру</summary><ol><li>Откройте TastSelv → «Forskudsopgørelsen».</li><li>Найдите строку «Kommuneskat … %».</li><li>Или загрузите PDF forskudsopgørelse кнопкой «＋ Любой PDF» — программа впишет процент сама.</li></ol><a class="lnk" href="https://tastselv.skat.dk/" target="_blank" rel="noopener">Открыть TastSelv (вход через MitID) ↗</a></details></div></div>';
+ h+='<h3>2. Работа</h3><div class="grid">'+inp('start','Дата начала работы (первый рабочий день)','date','')+inp('monthly','Зарплата в месяц до налога, kr','number',q.useSch?'Считается по графику работы (шаг 3)':'Брутто из договора (до AM-bidrag). Почасовая: часы в месяц × ставка')+chk('useSch','Посчитать по графику работы','Часы и ставку введите на шаге 3 → «Посчитать зарплату по графику»')+inp('km','Километров до работы туда и обратно в день','number','Фрадраг на поездки — если больше 24 км в день')+'<div class="fbox'+(+cfg().kom?'':' miss')+'"><span class="badge b-calc">Нужно для расчёта</span><label for="fq-kom">Kommuneskat вашей коммуны, %</label><input id="fq-kom" data-k="cfg.kom" type="number" step="0.01" value="'+esc(cfg().kom||'')+'">'+(+cfg().kom?'':'<span class="hint neg">Без процента коммуны программа не посчитает налог.</span>')+'<span class="hint">Процент налога вашей коммуны. Каждая коммуна свой.</span><details><summary>Где взять эту цифру</summary><ol><li>Откройте TastSelv → «Forskudsopgørelsen».</li><li>Найдите строку «Kommuneskat … %».</li><li>Или загрузите PDF forskudsopgørelse кнопкой «📄 Загрузить документы» — программа впишет процент сама.</li></ol><a class="lnk" href="https://tastselv.skat.dk/" target="_blank" rel="noopener">Открыть TastSelv (вход через MitID) ↗</a></details></div></div>';
  const sitTxt={su:'SU',dp:'dagpenge / kontanthjælp',side:'SU или другая работа',new:'',young:'',abroad:''}[q.sit];
  h+='<h3>3. Что уже было в '+y+' году до этой работы</h3><p class="hint">Цифры есть в последнем лиcте прежней работы, в письме SU (støttemeddelelse) или в выписке A-kasse. Если ничего не было — впишите 0.</p><div class="grid">'+inp('pre360','Зарплата с 1 января до смены (до AM-bidrag) → felt 360','number','')+inp('pre361','Уже уплачено A-skat с 1 января → felt 361','number','A-skat со всех выплат: зарплата, SU, dagpenge')+inp('pre353','Уже получено SU / dagpenge / пенсии (без AM) → felt 353','number','')+(q.sit==='su'||q.sit==='side'?inp('su','SU за весь год, kr','number','Только до месяца, когда SU заканчивается'):'')+(q.sit==='dp'?inp('dp304','Dagpenge за весь год → felt 304','number','Всё, что получите в '+y+' (до работы)')+inp('kh216','Kontanthjælp за весь год → felt 216','number',''):'')+'</div>';
  if(q.sit==='new')h+='<div class="grid" style="margin-top:10px">'+inp('arrive','Дата переезда в Данию (стали налоговым резидентом)','date','Когда получили адрес в Дании (Folkeregister)')+chk('forsk','Меня наняли из-за границы с высокой зарплатой','Проверить forskerskatteordning (32,84 %)')+'</div>';
@@ -804,12 +928,12 @@ function renderFirst(){
   '<tr><td>felt 201 зарплата</td><td>'+kr(o.am)+'</td><td>'+kr(C.f201)+'</td><td>'+(Math.abs(d201)>Math.max(5000,C.f201*.05)?'<span class="neg">исправить</span>':'<span class="pos">✓</span>')+'</td></tr>'+
   '<tr><td>Trækprocent</td><td>'+(o.trk??'—')+' %</td><td>'+C.K.trk+' %</td><td>'+(+o.trk===C.K.trk?'<span class="pos">✓</span>':'<span class="neg">проверить kommune</span>')+'</td></tr>'+
   '<tr><td>Фрадраг в месяц</td><td>'+kr(o.frad)+'</td><td>≈ '+kr(C.fradRestM)+'</td><td>'+(Math.abs((+o.frad||0)-C.fradRestM)<400?'<span class="pos">✓</span>':(+o.frad||0)>C.fradRestM?'<span class="neg">слишком большой — риск restskat</span>':'<span class="pos">меньше — будет переплата</span>')+'</td></tr></tbody></table></div>'}
- else cmp='<p class="hint">Загрузите PDF своей налоговой карты на шаге 2 (или кнопкой «＋ Любой PDF») — программа сверит её с этим расчётом.</p>';
+ else cmp='<p class="hint">Загрузите PDF своей налоговой карты на шаге 2 (или кнопкой «📄 Загрузить документы») — программа сверит её с этим расчётом.</p>';
  const src=[['https://skat.dk/borger/hovedkort-bikort-og-frikort','Hovedkort, bikort og frikort'],['https://skat.dk/foerstejob','Første job'],['https://skat.dk/borger/unge-og-studerende/su-og-skoleydelse/su-og-skat','SU og skat'],['https://skat.dk/borger/unge-og-studerende/a-kasse/dagpenge','Dagpenge'],['https://skat.dk/borger/forskudsopgoerelse/din-indkomst-aendrer-sig','Din indkomst ændrer sig (felt 201, 360, 361, 366)'],['https://skat.dk/borger/udlandsforhold/du-flytter-til-danmark','Du flytter til Danmark'],['https://skat.dk/danskskattekort','Få skattekort som udenlandsk medarbejder'],['https://skat.dk/erhverv/ansatte-og-loen/udenlandsk-arbejdskraft/forskerskatteordningen','Forskerskatteordningen'],['https://skat.dk/en-us/borger/forskudsopgoerelse/video-forstaa-din-forskudsopgoerelse','Видео SKAT: «Forstå din forskudsopgørelse på 2 minutter» (есть английские субтитры)'],['https://lifeindenmark.borger.dk/working/the-danish-tax-system/a-general-introduction-to-the-danish-tax-system','Life in Denmark: введение в налоговую систему']];
  const missN=['start','monthly','pre360','pre361','pre353','su','dp304'].filter(k=>W[k].req==='law'&&empty(k)&&(k!=='su'||sSU)&&(k!=='dp304'||sDP));
  if(missN.length)res='<div class="rb red" style="margin-top:16px"><b>Сначала заполните обязательные поля: '+missN.length+'</b><p class="msg">Они отмечены красной рамкой. Пока они пустые, цифры ниже неполные. Если суммы не было — впишите 0.</p></div>'+res;
  h+=res+'<h3>5. Важно для вас</h3>'+L.join('')+cmp+'<h3>Официальные источники</h3><p class="hint">Skattestyrelsen проводит бесплатные вебинары на английском вместе с Dansk Industri, 3F и датскими университетами — даты на их сайтах.</p><ul>'+src.map(([u,t])=>'<li><a href="'+u+'" target="_blank" rel="noopener">'+t+'</a></li>').join('')+'</ul><p class="hint">Программа не заменяет Skattestyrelsen. Если ситуация сложная (два государства, своя фирма, forskerordning) — позвоните 72 22 28 28 (borger) или 72 22 28 92 (udland).</p>';
- const a=document.activeElement,id=a&&a.id;box.innerHTML=h;if(id&&id.startsWith('fq-')){const n=$(id);if(n){n.focus();try{n.setSelectionRange(99,99)}catch(e){}}}
+ const a=document.activeElement,id=a&&a.id;box.innerHTML=h;setTimeout(decorate,0);if(id&&id.startsWith('fq-')){const n=$(id);if(n){n.focus();try{n.setSelectionRange(99,99)}catch(e){}}}
 }
 /* ================= АНАЛИТИКА ================= */
 const eindY=y=>{S.eind=S.eind||{};return S.eind[y]||(S.eind[y]={})};
@@ -1073,7 +1197,7 @@ const dupOf=r=>{const y=(r.d||'').slice(0,4);return(S.slips[y]||[]).some(s=>!s.o
 function saveSlip(r){const {name,text,...s}=r;s.v=2;if(dupOf(s))return false;const y=+(s.d||'').slice(0,4)||S.year;(S.slips[y]=S.slips[y]||[]).push(s);return y}
 const PL=[['d','Дата выплаты'],['per','Неделя / период'],['am','Брутто'],['amb','AM-bidrag'],['askat','A-skat'],['frad','Фрадраг'],['trk','Trækprocent'],['pen','Пенсия'],['r347','Aldersops./gruppeliv']];
 function showImp(){
- $('impBox').innerHTML=(pending.length>1?'<div class="row" style="margin-top:10px"><button class="p" id="okAll">Сохранить все ('+pending.length+')</button></div>':'')+pending.map((r,i)=>'<div class="impc"><b>Найдено в «'+esc(r.name)+'»</b> — проверьте:<div class="grid" style="margin-top:8px">'+PL.map(([k,l])=>'<div><label for="p'+i+k+'">'+l+'</label><input id="p'+i+k+'" data-p="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(r[k])+'"></div>').join('')+'</div><p class="hint">Попадёт в: <b>'+monOf(r)+'</b>'+(r.p1||r.p2?' · период '+esc(r.p1||'?')+' … '+esc(r.p2||'?'):'')+(dupOf(r)?' · <span class="neg">такой лист уже есть</span>':'')+([r.shRest!==''&&r.shRest!=null?'SH накоплено '+kr(r.shRest):'',+r.shPaid?'SH выплачено '+kr(r.shPaid):'',+r.fePaid?'отпускные '+kr(r.fePaid):'',+r.sick?'больничные '+kr(r.sick):'',+r.ytdAm?'с начала года '+kr(r.ytdAm):''].filter(Boolean).join(' · ').replace(/^(.)/,'<br>Также: $1'))+'</p><div class="row" style="margin-top:10px"><button class="p" data-ok="'+i+'">Сохранить</button><button data-no="'+i+'">Отмена</button></div><details style="margin-top:6px"><summary>Текст из PDF</summary><pre style="font-size:12px;max-height:200px">'+esc(r.text.slice(0,4000))+'</pre></details></div>').join('');
+ $('impBox').innerHTML=(pending.length>1?'<div class="row" style="margin-top:10px"><button class="p" id="okAll">Сохранить все ('+pending.length+')</button></div>':'')+pending.map((r,i)=>'<div class="impc"><b>Найдено в «'+esc(r.name)+'»</b> — проверьте:<div class="grid" style="margin-top:8px">'+PL.map(([k,l])=>'<div><label for="p'+i+k+'">'+l+'</label><input id="p'+i+k+'" data-p="'+i+'" data-f="'+k+'" type="'+(k==='d'?'date':k==='per'?'text':'number')+'" step="any" value="'+esc(r[k])+'"></div>').join('')+'</div><p class="hint">Попадёт в: <b>'+monOf(r)+'</b>'+(r.p1||r.p2?' · период '+esc(r.p1||'?')+' … '+esc(r.p2||'?'):'')+(dupOf(r)?' · <span class="neg">такой лист уже есть</span>':'')+([r.shRest!==''&&r.shRest!=null?'SH накоплено '+kr(r.shRest):'',+r.shPaid?'SH выплачено '+kr(r.shPaid):'',+r.fePaid?'отпускные '+kr(r.fePaid):'',+r.sick?'больничные '+kr(r.sick):'',+r.ytdAm?'с начала года '+kr(r.ytdAm):''].filter(Boolean).join(' · ').replace(/^(.)/,'<br>Также: $1'))+'</p><div class="row" style="margin-top:10px"><button class="p" data-ok="'+i+'">Сохранить</button><button data-no="'+i+'">Отмена</button></div><details style="margin-top:6px"><summary>Текст из PDF</summary><pre style="font-size:12px;max-height:200px">'+esc(r.text.slice(0,4000).replace(/\b(\d{6})-?(\d{4})\b/g,'******-****'))+'</pre></details></div>').join('');
 }
 async function importSlips(files){
  for(const f of files){$('pdfStat').textContent='Читаю '+f.name+'…';try{const t=await pdfText(f);pending.push({...parseSlip(t),name:f.name,text:t});$('pdfStat').textContent=t.trim()?'Проверьте числа ниже и нажмите «Сохранить».':'В PDF нет текста (скан) — введите вручную.'}catch(e){$('pdfStat').textContent='Не удалось прочитать: '+e.message}}
@@ -1164,8 +1288,8 @@ function updSch(){const e=$('schRes');if(!e)return;const y=S.year,C=schedCalc(y)
  '<tr><td><b>→ felt 347 (aldersopsparing / gruppeliv)</b></td><td><b>'+kr(Math.round(C.r347/100)*100)+'</b></td><td>'+Math.round(C.share*100)+' % от пенсии — как было у вас в прошлые годы</td></tr></tbody></table></div>'+
  '<p class="hint">Сравнение: '+(l?'факт '+l.y+' — '+kr(l.aAm)+'; ':'')+(F0?'прогноз '+curY+' по листам — '+kr(F0.am)+'; ':'')+'по графику — '+kr(C.am)+'. Если сильно отличается — поправьте akkord или число выходных. Для вас (ниже порога mellemskat) неточность зарплаты почти не меняет итог года; важнее строка 347.</p>';}
 function updFut(){updSch();const e=$('futRes');if(!e)return;const B=baseFor(S.year),f=fo();e.innerHTML=B?'Ожидаемая зарплата в '+S.year+': <b>'+kr(B.am)+'</b>. SKAT поставил в карту: <b>'+kr(f.am)+'</b>'+(+f.am&&Math.abs(B.am-f.am)/f.am>.04?' — <span class="neg">отличается</span>, исправим на шаге 4.':' — <span class="ok">близко</span>.'):''}
-function go(n){S.step=n;renderSteps();save();window.scrollTo(0,0)}
-function light(){updFut();renderSlipInfo();const F=forecast();renderHero(F);refreshRows();renderSum();renderChange(F);renderTrend();renderFsum();renderAna();renderFirst();save()}
+function go(n){S.step=n;renderSteps();save();hideInfo();window.scrollTo(0,0);setTimeout(decorate,0)}
+function light(){updFut();renderSlipInfo();const F=forecast();renderHero(F);refreshRows();renderSum();renderChange(F);renderTrend();renderFsum();renderAna();renderFirst();renderMonthly(F);decorate();save()}
 function full(){renderSteps();renderFut();$('showAll').checked=!!S.showAll;$('year').value=S.year;$('f.mode').value=fo().mode;$('f.extra').value=fo().extra||'';$('f.paidX').value=fo().paidX||'';renderRows();renderSlips();renderHist();light()}
 function setK(k,v){const[a,b]=k.split('.');if(!b)S[a]=v;else(a==='cfg'?cfg():fo())[b]=v}
 
@@ -1185,7 +1309,14 @@ function start(d){
   else if(t.dataset.p!=null){pending[+t.dataset.p][t.dataset.f]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(t.dataset.f==='d'){const h=t.closest('.impc').querySelector('.hint b');if(h)h.textContent=monOf(pending[+t.dataset.p])}}
  });
  document.addEventListener('change',e=>{if(e.target.dataset.h!=null){renderHist();light()}});
+ const pickMon=g=>{const y=S.year;S.mSel=S.mSel||{};const m=+g.dataset.mon;S.mSel[y]=S.mSel[y]===m?null:m;renderMonthly(forecast());save();const n=document.querySelector('.mbar[data-mon="'+m+'"]');if(n)n.focus()};
+ document.addEventListener('click',e=>{const ib=e.target.closest&&e.target.closest('.ib[data-ib]');if(ib){e.preventDefault();e.stopPropagation();showInfo(ib,'click');return}if(!e.target.closest('#ipop'))hideInfo()},true);
+ document.addEventListener('mouseover',e=>{const ib=e.target.closest&&e.target.closest('.ib[data-ib]');if(ib&&matchMedia('(hover:hover)').matches&&ipKey!==ib.dataset.ib)showInfo(ib,'hover')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideInfo();const ib=e.target.closest&&e.target.closest('.ib[data-ib]');if(ib&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showInfo(ib,'click')}});
+ $('ipopX').onclick=hideInfo;
+ document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.mbar');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickMon(g)}});
  document.addEventListener('click',e=>{
+  const mg=e.target.closest&&e.target.closest('.mbar');if(mg){pickMon(mg);return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go!=null){go(+b.dataset.go);return}
   if(b.id==='wipe'||b.id==='wipeTop'){if(b.dataset.arm!=='1'){b.dataset.arm='1';const t0=b.textContent;b.textContent='Точно стереть ВСЁ? Нажмите ещё раз';setTimeout(()=>{if(b.isConnected&&b.dataset.arm==='1'){b.dataset.arm='';b.textContent=t0}},6000);return}
@@ -1211,6 +1342,7 @@ function start(d){
  $('pdfSlip').onchange=e=>{importSlips([...e.target.files]);e.target.value=''};
  $('pdfAny').onchange=e=>{autoImport([...e.target.files],true);e.target.value=''};
  $('pdfEind').onchange=e=>{importEind([...e.target.files]);e.target.value=''};
+ $('safeLink').onclick=e=>{e.preventDefault();const d=$('safe');d.open=true;d.scrollIntoView({behavior:'smooth'})};
  $('toastX').onclick=()=>$('toast').classList.remove('on');
  document.addEventListener('dragover',e=>{if(!e.target.closest('.upl')){e.preventDefault();document.body.classList.add('drop-all')}});
  document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop-all')});
