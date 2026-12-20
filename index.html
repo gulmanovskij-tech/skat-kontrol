@@ -1410,7 +1410,8 @@ function renderSteps(){
  document.querySelectorAll('.step').forEach((e,i)=>e.classList.toggle('on',i===st));
  document.querySelectorAll('.yy').forEach(e=>e.textContent=S.year);
  const fut=S.year>curY;
- $('s3body').style.display=fut?'none':'';
+ $('s3body').style.display='';
+ {let n=$('futSlipNote');if(!n){n=document.createElement('div');n.id='futSlipNote';n.className='rb gry';$('s3body').prepend(n)}n.style.display=fut?'':'none';n.innerHTML='<b>Зарплатные листы — кнопка ниже</b><p class="msg">Листов за '+S.year+' год ещё нет — их можно загружать с января. Если загрузите листы '+curY+' года, программа сама положит их в '+curY+' год (по дате выплаты). Ниже, под таблицей, — прогноз и расчёт по графику работы для '+S.year+'.</p>'}
  $('s3lead').textContent=fut?'Для '+S.year+' года зарплатных листов ещё нет. Программа построит прогноз по свежим данным и сравнит его с тем, что SKAT поставил в карту. Ответьте на два вопроса.':'Все листы с начала года — недельные, за 14 дней или месячные. Программа сама найдёт дату выплаты, неделю и суммы и разложит по месяцам.';
  $('yearBtns').innerHTML=[curY,curY+1].filter(y=>P[y]).map(y=>'<button data-year="'+y+'" class="'+(y===S.year?'on':'')+'">'+y+(y===curY?'<span>Текущий год: проверить, будет ли плюс, и что сделать до 31 декабря</span>':'<span>Следующий год: правильно заполнить налоговую карту</span>')+'</button>').join('');
 }
